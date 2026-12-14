@@ -8,7 +8,7 @@
 
 - Em out/2026 o rotativo do cartão cobrou em média **446,0% ao ano**, 19,1 vezes a taxa do consignado do INSS.
 - R$ 1.000 parados 12 meses nessa taxa virariam R$ 5.457 (ilustração); o teto da Lei 14.690/2023 limita essa dívida a R$ 2.000.
-- O teto não baixou a taxa: 15,05% ao mês em 2023 e 15,10% de jan/2024 a out/2026, diferença que um teste estatístico não distingue do acaso. No cheque especial, com teto na taxa, a média caiu 52,5% de 2019 para 2021.
+- A taxa do rotativo não caiu depois do teto: 15,05% ao mês em 2023 e 15,10% de jan/2024 a out/2026, diferença que um teste estatístico não distingue do acaso. No cheque especial, a média caiu 52,5% de 2019 para 2021, queda que coincide com o teto na taxa e com a Selic mais baixa.
 
 **[Ver o painel](https://carvalhoo3.github.io/juros-cartao-cheque-especial/painel.html)**
 
