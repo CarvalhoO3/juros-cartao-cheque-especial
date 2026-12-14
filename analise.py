@@ -478,12 +478,15 @@ def calcular_numeros(r):
         f"{t['divida_rotativo_teto']}; a conta sem teto serve só para mostrar o tamanho da taxa.",
         f"Teto do rotativo: a taxa média quase não mudou. Foi {t['rot_2023_aa']}% ao ano em 2023, "
         f"{t['rot_2024_aa']}% em 2024 ({t['rot_var_2024_pct']}%) e {t['rot_recente_aa']}% nos "
-        f"últimos 12 meses ({t['rot_var_recente_pct']}% contra 2023). A lei limita o total de "
-        f"juros e encargos a 100% da dívida, não a taxa. No cheque especial, onde o teto é na "
+        f"últimos 12 meses ({t['rot_var_recente_pct']}% contra 2023). Na mesma comparação, a "
+        f"taxa média de toda a pessoa física foi de {t['pf_2023_aa']}% para {t['pf_recente_aa']}% "
+        f"ao ano ({t['pf_var_recente_pct']}%), e a Selic também mudou no período; com os juros em "
+        f"geral subindo, a comparação sozinha não diz se o teto segurou a taxa do rotativo. A lei "
+        f"limita juros e encargos a 100% da dívida; a taxa continua livre. No cheque especial, onde o teto é na "
         f"própria taxa (8% ao mês desde 2020), a média caiu de {t['cheque_2019_aa']}% ao ano em "
         f"2019 para {t['cheque_2021_aa']}% em 2021 ({t['cheque_var_teto_pct']}%), e a taxa média "
-        f"mensal não passou de {t['cheque_max_am_desde_teto']}% desde jun/2020. Comparação antes e "
-        f"depois: mostra o que mudou, não prova a causa.",
+        f"mensal não passou de {t['cheque_max_am_desde_teto']}% desde jun/2020. A Selic também "
+        f"caiu nesse período, então a comparação de antes e depois sozinha não separa as duas coisas.",
         f"Diferença entre instituições: na janela de {t['ban_janela']}, entre as "
         f"{t['ban_rot_n']} instituições que informaram taxa de rotativo, as 10% mais baratas cobravam até "
         f"{t['ban_rot_p10']}% ao ano e as 10% mais caras {t['ban_rot_p90']}% ou mais "

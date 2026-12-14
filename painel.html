@@ -343,7 +343,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
     <ul class="indicadores" aria-label="Indicadores principais">
       <li><span class="ind-rotulo">Pico do rotativo na série</span><span class="ind-valor">497,7<small>% ao ano</small></span><span class="ind-contexto">Mês mais caro da série (mar/2011 a out/2026): dez/2016. Em out/2026, 446,0%.</span></li>
       <li><span class="ind-rotulo">R$ 1.000 em 12 meses no rotativo</span><span class="ind-valor">R$ 5.457</span><span class="ind-contexto">Conta de ilustração. Com o teto da lei, a dívida para em até R$ 2.000.</span></li>
-      <li><span class="ind-rotulo">Rotativo antes e depois do teto</span><span class="ind-valor">+0,7<small>%</small></span><span class="ind-contexto">De 438,0% ao ano em 2023 para 441,2% nos últimos 12 meses. O teto limita o total cobrado, não a taxa.</span></li>
+      <li><span class="ind-rotulo">Rotativo antes e depois do teto</span><span class="ind-valor">+0,7<small>%</small></span><span class="ind-contexto">De 438,0% ao ano em 2023 para 441,2% nos últimos 12 meses. No mesmo período, a taxa média de toda a pessoa física subiu +9,1%. O teto do cartão vale para o total cobrado; a taxa continua livre.</span></li>
       <li><span class="ind-rotulo">Cheque especial, 2019 contra 2021</span><span class="ind-valor">-52,5<small>%</small></span><span class="ind-contexto">De 264,0% para 125,5% ao ano, depois do teto de 8% ao mês na taxa.</span></li>
       <li><span class="ind-rotulo">As 10% mais caras no rotativo</span><span class="ind-valor">885,1<small>% ou mais</small></span><span class="ind-contexto">As 10% mais baratas cobravam até 125,0%. São 62 instituições (16/11/2026 a 23/11/2026).</span></li>
     </ul>
@@ -423,7 +423,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
       <span class="num">Pergunta 2</span>
       <h2 id="s3">O teto de juros baixou a taxa?</h2>
       <p class="resposta">No rotativo, quase nada: 438,0% ao ano em 2023, 430,1% em 2024 e 441,2% nos últimos 12 meses. No cheque especial, onde o teto é na taxa, a média foi de 264,0% em 2019 para 125,5% em 2021.</p>
-      <p class="apoio">Os dois tetos funcionam de jeitos diferentes: o do cheque especial limita a taxa (8% ao mês desde 2020) e o do cartão limita o total cobrado (100% da dívida desde 2024). Comparar antes e depois mostra o que mudou, mas não prova a causa: a Selic também mudou.</p>
+      <p class="apoio">Os dois tetos funcionam de jeitos diferentes: o do cheque especial limita a taxa (8% ao mês desde 2020) e o do cartão limita o total cobrado (100% da dívida desde 2024). A Selic também mudou nos dois períodos, então a comparação de antes e depois sozinha não separa o efeito do teto do movimento geral dos juros.</p>
     </div>
     <div class="painel">
       <div class="painel-topo so-com-js">
@@ -447,7 +447,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
       <img class="reserva-img" src="graficos/cartao_cheque_mensal.png" alt="Taxa média ao ano do rotativo, do parcelado e do cheque especial mês a mês desde 2016, com o início de cada teto marcado" loading="lazy">
       <ul class="tetos" aria-label="Antes e depois de cada teto">
         <li><b>Cheque especial, teto na taxa</b><span class="c-valor">-52,5%</span><span class="c-extra">264,0% ao ano em 2019, 125,5% em 2021. A taxa média mensal não passou de 7,80% desde jun/2020.</span></li>
-        <li><b>Rotativo, teto no total cobrado</b><span class="c-valor">-1,8%</span><span class="c-extra">438,0% ao ano em 2023, 430,1% em 2024. Nos últimos 12 meses, +0,7% contra 2023. Num teste de permutação com os meses de 2023 contra os de jan/2024 a out/2026, uma diferença desse tamanho aparece por acaso com chance 0,52. Diferença na média mensal: +0,05 ponto percentual, com intervalo de 95% de -0,13 a +0,20.</span></li>
+        <li><b>Rotativo, teto no total cobrado</b><span class="c-valor">-1,8%</span><span class="c-extra">438,0% ao ano em 2023, 430,1% em 2024. Nos últimos 12 meses, +0,7% contra 2023, enquanto a taxa média de toda a pessoa física foi de 56,6% para 61,7% ao ano (+9,1%). Num teste de permutação com os meses de 2023 contra os de jan/2024 a out/2026, uma diferença desse tamanho aparece por acaso com chance 0,52. Diferença na média mensal: +0,05 ponto percentual, com intervalo de 95% de -0,13 a +0,20. Os dados não mostram queda; com os juros em geral subindo e a Selic mudando, isso não diz se o teto segurou a taxa.</span></li>
       </ul>
       <details class="ver-tabela so-com-js">
         <summary>Ver a média de cada ano em tabela</summary>
@@ -472,7 +472,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
       <span class="num">Pergunta 3</span>
       <h2 id="s4">A taxa muda de uma instituição para outra?</h2>
       <p class="resposta">Muito. No rotativo, entre 62 instituições, as 10% mais baratas cobravam até <strong>125,0%</strong> ao ano e as 10% mais caras <strong>885,1%</strong> ou mais.</p>
-      <p class="apoio">No consignado do INSS a faixa é estreita: 20,6% a 25,1%. Cada ponto é uma instituição, sem nome: o objetivo é medir a diferença, não indicar banco. Janela de 16/11/2026 a 23/11/2026, só taxas prefixadas.</p>
+      <p class="apoio">No consignado do INSS a faixa é estreita: 20,6% a 25,1%. Cada ponto é uma instituição, sem nome, porque o objetivo é medir a diferença entre elas. Janela de 16/11/2026 a 23/11/2026, só taxas prefixadas.</p>
     </div>
     <div class="painel">
       <div class="painel-topo so-com-js">
@@ -515,7 +515,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
     <div class="secao-cabeca">
       <span class="num">Na prática</span>
       <h2 id="s5">O que dá para fazer com isso</h2>
-      <p class="apoio">Para quem organiza o orçamento da casa ou atende pessoas com dívida (RH, educação financeira, cooperativa, ONG). São leituras de médias de mercado, não indicação de banco ou produto.</p>
+      <p class="apoio">Para quem organiza o orçamento da casa ou atende pessoas com dívida (RH, educação financeira, cooperativa, ONG). São leituras de médias de mercado e servem para comparar modalidades, sem indicar banco ou produto.</p>
     </div>
     <ol class="passos">
       <li><b>Tratar rotativo e cheque especial como emergência de poucos dias.</b><span>Na taxa média, cada mês no rotativo custa 15,19% e no cheque especial 7,42% do valor devido.</span></li>

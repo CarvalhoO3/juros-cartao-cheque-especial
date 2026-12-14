@@ -343,7 +343,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
     <ul class="indicadores" aria-label="Indicadores principais">
       <li><span class="ind-rotulo">Pico do rotativo na série</span><span class="ind-valor">{{rot_pico_aa}}<small>% ao ano</small></span><span class="ind-contexto">Mês mais caro da série ({{periodo_series}}): {{rot_pico_mes}}. Em {{mes_referencia}}, {{mais_cara_aa}}%.</span></li>
       <li><span class="ind-rotulo">R$ 1.000 em 12 meses no rotativo</span><span class="ind-valor">{{divida_rotativo}}</span><span class="ind-contexto">Conta de ilustração. Com o teto da lei, a dívida para em até {{divida_rotativo_teto}}.</span></li>
-      <li><span class="ind-rotulo">Rotativo antes e depois do teto</span><span class="ind-valor">{{rot_var_recente_pct}}<small>%</small></span><span class="ind-contexto">De {{rot_2023_aa}}% ao ano em 2023 para {{rot_recente_aa}}% nos últimos 12 meses. O teto limita o total cobrado, não a taxa.</span></li>
+      <li><span class="ind-rotulo">Rotativo antes e depois do teto</span><span class="ind-valor">{{rot_var_recente_pct}}<small>%</small></span><span class="ind-contexto">De {{rot_2023_aa}}% ao ano em 2023 para {{rot_recente_aa}}% nos últimos 12 meses. No mesmo período, a taxa média de toda a pessoa física subiu {{pf_var_recente_pct}}%. O teto do cartão vale para o total cobrado; a taxa continua livre.</span></li>
       <li><span class="ind-rotulo">Cheque especial, 2019 contra 2021</span><span class="ind-valor">{{cheque_var_teto_pct}}<small>%</small></span><span class="ind-contexto">De {{cheque_2019_aa}}% para {{cheque_2021_aa}}% ao ano, depois do teto de 8% ao mês na taxa.</span></li>
       <li><span class="ind-rotulo">As 10% mais caras no rotativo</span><span class="ind-valor">{{ban_rot_p90}}<small>% ou mais</small></span><span class="ind-contexto">As 10% mais baratas cobravam até {{ban_rot_p10}}%. São {{ban_rot_n}} instituições ({{ban_janela}}).</span></li>
     </ul>
@@ -423,7 +423,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
       <span class="num">Pergunta 2</span>
       <h2 id="s3">O teto de juros baixou a taxa?</h2>
       <p class="resposta">No rotativo, quase nada: {{rot_2023_aa}}% ao ano em 2023, {{rot_2024_aa}}% em 2024 e {{rot_recente_aa}}% nos últimos 12 meses. No cheque especial, onde o teto é na taxa, a média foi de {{cheque_2019_aa}}% em 2019 para {{cheque_2021_aa}}% em 2021.</p>
-      <p class="apoio">Os dois tetos funcionam de jeitos diferentes: o do cheque especial limita a taxa (8% ao mês desde 2020) e o do cartão limita o total cobrado (100% da dívida desde 2024). Comparar antes e depois mostra o que mudou, mas não prova a causa: a Selic também mudou.</p>
+      <p class="apoio">Os dois tetos funcionam de jeitos diferentes: o do cheque especial limita a taxa (8% ao mês desde 2020) e o do cartão limita o total cobrado (100% da dívida desde 2024). A Selic também mudou nos dois períodos, então a comparação de antes e depois sozinha não separa o efeito do teto do movimento geral dos juros.</p>
     </div>
     <div class="painel">
       <div class="painel-topo so-com-js">
@@ -447,7 +447,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
       <img class="reserva-img" src="graficos/cartao_cheque_mensal.png" alt="Taxa média ao ano do rotativo, do parcelado e do cheque especial mês a mês desde 2016, com o início de cada teto marcado" loading="lazy">
       <ul class="tetos" aria-label="Antes e depois de cada teto">
         <li><b>Cheque especial, teto na taxa</b><span class="c-valor">{{cheque_var_teto_pct}}%</span><span class="c-extra">{{cheque_2019_aa}}% ao ano em 2019, {{cheque_2021_aa}}% em 2021. A taxa média mensal não passou de {{cheque_max_am_desde_teto}}% desde jun/2020.</span></li>
-        <li><b>Rotativo, teto no total cobrado</b><span class="c-valor">{{rot_var_2024_pct}}%</span><span class="c-extra">{{rot_2023_aa}}% ao ano em 2023, {{rot_2024_aa}}% em 2024. Nos últimos 12 meses, {{rot_var_recente_pct}}% contra 2023. Num teste de permutação com os meses de 2023 contra os de {{est_rot_janela_depois}}, uma diferença desse tamanho aparece por acaso com chance {{est_rot_p}}. Diferença na média mensal: {{est_rot_dif_pp}} ponto percentual, com intervalo de 95% de {{est_rot_ic_baixo}} a {{est_rot_ic_alto}}.</span></li>
+        <li><b>Rotativo, teto no total cobrado</b><span class="c-valor">{{rot_var_2024_pct}}%</span><span class="c-extra">{{rot_2023_aa}}% ao ano em 2023, {{rot_2024_aa}}% em 2024. Nos últimos 12 meses, {{rot_var_recente_pct}}% contra 2023, enquanto a taxa média de toda a pessoa física foi de {{pf_2023_aa}}% para {{pf_recente_aa}}% ao ano ({{pf_var_recente_pct}}%). Num teste de permutação com os meses de 2023 contra os de {{est_rot_janela_depois}}, uma diferença desse tamanho aparece por acaso com chance {{est_rot_p}}. Diferença na média mensal: {{est_rot_dif_pp}} ponto percentual, com intervalo de 95% de {{est_rot_ic_baixo}} a {{est_rot_ic_alto}}. Os dados não mostram queda; com os juros em geral subindo e a Selic mudando, isso não diz se o teto segurou a taxa.</span></li>
       </ul>
       <details class="ver-tabela so-com-js">
         <summary>Ver a média de cada ano em tabela</summary>
@@ -472,7 +472,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
       <span class="num">Pergunta 3</span>
       <h2 id="s4">A taxa muda de uma instituição para outra?</h2>
       <p class="resposta">Muito. No rotativo, entre {{ban_rot_n}} instituições, as 10% mais baratas cobravam até <strong>{{ban_rot_p10}}%</strong> ao ano e as 10% mais caras <strong>{{ban_rot_p90}}%</strong> ou mais.</p>
-      <p class="apoio">No consignado do INSS a faixa é estreita: {{ban_inss_p10}}% a {{ban_inss_p90}}%. Cada ponto é uma instituição, sem nome: o objetivo é medir a diferença, não indicar banco. Janela de {{ban_janela}}, só taxas prefixadas.</p>
+      <p class="apoio">No consignado do INSS a faixa é estreita: {{ban_inss_p10}}% a {{ban_inss_p90}}%. Cada ponto é uma instituição, sem nome, porque o objetivo é medir a diferença entre elas. Janela de {{ban_janela}}, só taxas prefixadas.</p>
     </div>
     <div class="painel">
       <div class="painel-topo so-com-js">
@@ -515,7 +515,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
     <div class="secao-cabeca">
       <span class="num">Na prática</span>
       <h2 id="s5">O que dá para fazer com isso</h2>
-      <p class="apoio">Para quem organiza o orçamento da casa ou atende pessoas com dívida (RH, educação financeira, cooperativa, ONG). São leituras de médias de mercado, não indicação de banco ou produto.</p>
+      <p class="apoio">Para quem organiza o orçamento da casa ou atende pessoas com dívida (RH, educação financeira, cooperativa, ONG). São leituras de médias de mercado e servem para comparar modalidades, sem indicar banco ou produto.</p>
     </div>
     <ol class="passos">
       <li><b>Tratar rotativo e cheque especial como emergência de poucos dias.</b><span>Na taxa média, cada mês no rotativo custa {{mais_cara_am}}% e no cheque especial {{cheque_am}}% do valor devido.</span></li>

@@ -2,7 +2,7 @@
 
 [Versão em português](README.md)
 
-Short answer from Central Bank data: no drop shows up. Revolving credit card debt cost on average **446.0% a year** in Oct/2026 (15.19% a month; between 429.4% and 451.6% a year over the 12 months up to then). Comparing the monthly average of Jan/2024 to Oct/2026 with 2023, the difference is +0.05 percentage point, with a 95% interval from -0.13 to +0.20 and a permutation p-value of 0.52.
+Short answer from Central Bank data: no drop shows up. Revolving credit card debt cost on average **446.0% a year** in Oct/2026 (15.19% a month; between 429.4% and 451.6% a year over the 12 months up to then). Comparing the monthly average of Jan/2024 to Oct/2026 with 2023, the difference is +0.05 percentage point, with a 95% interval from -0.13 to +0.20 and a permutation p-value of 0.52. Over the same comparison, the average rate across all personal credit rose +9.1% (from 56.6% to 61.7% a year), so a flat revolving rate does not show the cap had no effect.
 
 The [dashboard](https://carvalhoo3.github.io/juros-cartao-cheque-especial/painel.html) (in Portuguese) has the ranking of credit types, a debt simulator with and without the legal cap, and the rate of each institution, without names.
 
@@ -12,7 +12,7 @@ Historical market averages only; not investment advice nor a recommendation of a
 
 ## What the cap actually limits
 
-Law 14.690/2023, in force since 3 Jan 2024, caps interest and charges on revolving and installment card debt at 100% of the original amount. It limits the total bill and leaves the rate free. BRL 1,000 left unpaid for 12 months at the average revolving rate would grow to BRL 5,457; under the cap it stops at BRL 2,000. The yearly average went from 438.0% in 2023 to 430.1% in 2024 and 441.2% in the last 12 months (+0.7% against 2023).
+Law 14.690/2023, art. 28, paragraph 1 (the fallback rule when no self-regulated limit is approved), in force since 3 Jan 2024, caps interest and charges on revolving and installment card debt at 100% of the original amount. It limits the total bill and leaves the rate free. BRL 1,000 left unpaid for 12 months at the average revolving rate would grow to BRL 5,457; under the cap it stops at BRL 2,000. The yearly average went from 438.0% in 2023 to 430.1% in 2024 and 441.2% in the last 12 months (+0.7% against 2023). As a reference, the average rate across all personal credit went from 56.6% to 61.7% a year (+9.1%) in the same comparison, and the policy rate (Selic) also moved, so this before and after comparison cannot tell whether the cap held the revolving rate down.
 
 Overdrafts are a useful contrast, because there the cap is on the rate itself (8% a month for new contracts since 6 Jan 2020). The average fell from 264.0% a year in 2019 to 125.5% in 2021 (-52.5%): monthly means of 11.37% against 7.01%, a difference with a 95% interval of -4.57 to -4.17 points and p below 0.001. The policy rate (Selic) was also low in that period, so this before and after comparison cannot tell the two apart.
 
@@ -47,7 +47,7 @@ I fixed the period (Mar/2011 to Oct/2026) and the institution window in the scri
 
 ## Known gaps and next steps
 
-The institution data covers 5 business days, fixed rates only, one row per institution and type, with no weight by loan volume. Market averages say nothing about any single person's rate, which depends on bank, term and credit history. The BRL 1,000 example assumes a fixed rate, no payments, no IOF tax and no fees. Next I would model the overdraft series as an interrupted time series with the Selic as a control, repeat the institution snapshot over several months, and check how the interval changes with other block sizes.
+The institution data covers 5 business days, fixed rates only, one row per institution and type, with no weight by loan volume. Market averages say nothing about any single person's rate, which depends on bank, term and credit history. The BRL 1,000 example assumes a fixed rate, no payments, no IOF tax and no fees. Next I would model the overdraft and revolving series as interrupted time series with the Selic and the total personal credit rate as controls, repeat the institution snapshot over several months, and check how the interval changes with other block sizes.
 
 ## Data and licence
 
