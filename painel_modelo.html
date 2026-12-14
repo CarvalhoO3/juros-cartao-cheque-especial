@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quanto custa dever no cartão e no cheque especial | Luan Carvalho</title>
+<meta name="description" content="Painel com as taxas médias de juros para pessoa física do Banco Central, {{periodo_series}}: ranking por modalidade, simulador de dívida, efeito dos tetos da lei e diferença entre instituições.">
+<meta name="theme-color" content="#ECEEE9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
+   cobalto para ação e marca-texto amarelo só no dado que importa.
+   Detalhe próprio deste painel: a régua do topo e a barra-fantasma do simulador,
+   que mostra quanto a dívida do cartão seria sem o teto da lei. */
+:root {
+  --papel: #ECEEE9;
+  --papel-2: #E1E5DE;
+  --folha: #F7F8F5;
+  --tinta: #18202D;
+  --grafite: #475163;
+  --linha: rgba(24, 32, 45, 0.16);
+  --linha-forte: rgba(24, 32, 45, 0.32);
+  --cobalto: #2B45D8;
+  --cobalto-escuro: #1F34AE;
+  --cobalto-claro: #C9D0F5;
+  --marca-texto: #F2C230;
+  --contexto: #7D8696;
+
+  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --pequeno: 0.875rem;
+  --mini: 0.8125rem;
+  --titulo: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --display: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
+  --numero: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+
+  --margem: clamp(1rem, 0.5rem + 2.6vw, 3rem);
+  --largura: 78rem;
+  --espaco-secao: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+  --raio: 6px;
+
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rapido: 180ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--fonte); font-size: var(--texto); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+/* números tabulares só onde os valores se alinham em coluna (nesta fonte a vírgula e o ponto ficam largos) */
+td.num { font-variant-numeric: tabular-nums; }
+::selection { background: var(--marca-texto); color: var(--tinta); }
+a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
+.pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
+.pular:focus { top: 1rem; color: var(--papel); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Cabeçalho */
+.cabecalho {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.4rem var(--margem);
+  background: color-mix(in srgb, var(--papel) 86%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+.marca { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; color: var(--tinta); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.marca:hover { color: var(--tinta); }
+.marca small { font-size: 1em; font-weight: 500; color: var(--grafite); }
+.cabecalho nav ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.cabecalho nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.65rem; color: var(--tinta); text-decoration: none; font-size: var(--pequeno); font-weight: 550; }
+.cabecalho nav a:hover { color: var(--cobalto); text-decoration: underline; }
+.nav-secao { display: none; }
+@media (min-width: 60rem) { .nav-secao { display: list-item; } }
+@media (max-width: 24rem) { .marca small { display: none; } }
+
+.miolo { max-width: var(--largura); margin: 0 auto; padding: 0 var(--margem); }
+
+/* Topo */
+.topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
+.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 18ch; margin-bottom: 1.1rem; }
+.lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 54ch; }
+.grifo {
+  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.aviso { font-size: var(--mini); color: var(--grafite); max-width: 70ch; margin: 0; }
+
+/* Assinatura: a régua das taxas */
+.regua { margin: 2.25rem 0 0; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
+.regua h2 { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; margin-bottom: 1.25rem; }
+.regua ol { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.regua li { display: grid; gap: 0.35rem; }
+.regua-rotulo { display: flex; justify-content: space-between; gap: 1rem; font-size: var(--pequeno); color: var(--grafite); }
+.regua-rotulo b { font-size: 1.25rem; color: var(--tinta); letter-spacing: -0.02em; white-space: nowrap; }
+.regua-trilho { height: 1.5rem; background: var(--papel-2); border-radius: 0 4px 4px 0; }
+.regua-cheia { display: block; height: 100%; border-radius: 0 4px 4px 0; transform-origin: left; animation: crescer 900ms var(--saida) both; }
+.regua-cheia.forte { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.regua-cheia.media { background: var(--cobalto); animation-delay: 120ms; }
+.regua-cheia.fraca { background: var(--tinta); animation-delay: 240ms; }
+@keyframes crescer { from { transform: scaleX(0); } to { transform: none; } }
+.regua-nota { margin: 1.1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--linha); font-size: var(--pequeno); color: var(--grafite); max-width: none; }
+.regua-nota strong { color: var(--tinta); }
+
+/* Indicadores */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
+.indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
+.ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
+.ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 30ch; }
+
+/* Seções: pergunta e resposta à esquerda, a prova à direita */
+.secao { display: grid; gap: 1.25rem 2.5rem; padding-top: var(--espaco-secao); }
+.secao-cabeca .num { display: block; font-size: var(--pequeno); font-weight: 700; color: var(--cobalto); margin-bottom: 0.5rem; }
+.secao-cabeca h2 { font-size: var(--titulo); margin-bottom: 0.9rem; }
+.resposta { font-size: 1.0625rem; line-height: 1.5; max-width: 38ch; }
+.secao-cabeca .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 40ch; }
+@media (min-width: 62rem) {
+  .secao { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .secao-cabeca { position: sticky; top: 5rem; align-self: start; }
+}
+
+.painel { background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(1rem, 0.75rem + 1vw, 1.5rem); min-width: 0; }
+.painel-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1rem; }
+.painel-titulo { margin: 0 0 0.75rem; font-size: var(--pequeno); font-weight: 650; max-width: none; }
+.painel-titulo span { display: block; font-weight: 450; color: var(--grafite); }
+
+/* Controles */
+.alternar { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.alternar legend { float: left; width: 100%; margin-bottom: 0.35rem; padding: 0; font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+.chip {
+  min-height: 44px; padding: 0 0.8rem; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--tinta) 40%, transparent); background: transparent; color: var(--tinta);
+  font: inherit; font-size: var(--mini); font-weight: 600; cursor: pointer;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida), border-color var(--rapido);
+}
+.chip:hover { border-color: var(--tinta); }
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.opcao { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; font-size: var(--pequeno); color: var(--tinta); cursor: pointer; }
+.opcao input { width: 1.15rem; height: 1.15rem; accent-color: var(--cobalto); margin: 0; }
+
+/* Simulador */
+.sim-controles { display: grid; gap: 1rem 1.5rem; margin-bottom: 1.25rem; }
+@media (min-width: 44rem) { .sim-controles { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; } }
+.campo { display: grid; gap: 0.35rem; min-width: 0; }
+.campo label, .campo .rotulo { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+.campo-reais { position: relative; }
+.campo-reais span { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); font-weight: 650; color: var(--grafite); pointer-events: none; }
+input[type="number"] {
+  min-height: 48px; width: 100%; padding: 0 0.85rem 0 2.6rem;
+  font: inherit; font-size: 1.125rem; font-weight: 650; color: var(--tinta);
+  background: var(--papel); border: 1.5px solid var(--linha-forte); border-radius: var(--raio);
+  transition: border-color var(--rapido);
+}
+input[type="number"]:hover { border-color: var(--tinta); }
+input[aria-invalid="true"] { border-color: #A3271F; }
+.erro { min-height: 1.2em; margin: 0; font-size: var(--mini); color: #A3271F; font-weight: 600; }
+.meses-linha { display: flex; align-items: center; gap: 0.9rem; min-height: 48px; }
+input[type="range"] { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--cobalto); cursor: pointer; }
+output.meses { min-width: 5.5rem; font-size: 1.125rem; font-weight: 700; text-align: right; }
+.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.5rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.cartoes li { padding: 0.85rem 0.95rem; background: var(--papel); border-radius: 4px; }
+.cartoes li.destaque { background: var(--tinta); color: var(--papel); }
+.cartoes li.destaque .c-rotulo, .cartoes li.destaque .c-extra { color: #C8CED8; }
+.c-rotulo { display: block; font-size: var(--mini); color: var(--grafite); line-height: 1.3; }
+.c-valor { display: block; font-size: 1.625rem; font-weight: 750; letter-spacing: -0.03em; line-height: 1.2; margin: 0.25rem 0 0.15rem; }
+.c-extra { display: block; font-size: 0.75rem; color: var(--grafite); line-height: 1.4; }
+.resumo-sim { font-size: var(--pequeno); margin: 0 0 1rem; max-width: none; }
+
+/* Barras horizontais em HTML */
+.barras { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.barra {
+  display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; gap: 0.15rem 0.75rem; align-items: center;
+  width: 100%; padding: 0.4rem 0.5rem; border: 0; border-radius: 4px; background: transparent;
+  font: inherit; color: inherit; text-align: left; transition: background-color var(--rapido);
+}
+.barra:hover, .barra:focus-visible { background: var(--papel-2); }
+.barra-nome { grid-column: 1 / -1; font-size: var(--mini); line-height: 1.3; }
+.barra-trilho { position: relative; height: 0.95rem; }
+.barra-cheia, .barra-fantasma { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 0 3px 3px 0; transform-origin: left; transition: transform 520ms var(--saida), background-color var(--rapido); }
+.barra-cheia { background: var(--cobalto); }
+.barra-cheia.contexto { background: var(--contexto); }
+.barra-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.barra-fantasma { background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(24, 32, 45, 0.28) 5px 7px); box-shadow: inset 0 0 0 1px var(--linha-forte); }
+.barra-ref { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 0; border-left: 2px dashed var(--tinta); }
+.barra-valor { font-size: var(--pequeno); font-weight: 700; text-align: right; white-space: nowrap; }
+@media (min-width: 40rem) {
+  .barras.largas .barra { grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr) 5.5rem; }
+  .barras.largas .barra-nome { grid-column: auto; text-align: right; }
+}
+.legenda { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 1rem 0 0; font-size: var(--mini); color: var(--grafite); }
+.legenda span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legenda i { display: inline-block; width: 0.9rem; height: 0.7rem; border-radius: 2px; }
+.legenda i.tracejado { width: 0; height: 1rem; border-left: 2px dashed var(--tinta); border-radius: 0; }
+.legenda i.linha-c { height: 3px; background: var(--cobalto); }
+.legenda i.linha-g { height: 2px; background: var(--contexto); }
+.legenda i.fantasma { background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(24, 32, 45, 0.4) 3px 5px); box-shadow: inset 0 0 0 1px var(--linha-forte); }
+.legenda i.ponto { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--cobalto); opacity: 0.6; }
+.legenda i.faixa { background: var(--cobalto-claro); }
+.legenda i.mediana { width: 4px; height: 0.9rem; background: var(--marca-texto); box-shadow: 0 0 0 1px var(--tinta); }
+.nota-grafico { margin: 0.9rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
+
+/* Gráficos em SVG (linha e pontos) */
+.grafico { position: relative; width: 100%; }
+.grafico svg { display: block; width: 100%; height: auto; overflow: visible; }
+.grafico svg:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 4px; }
+.eixo-texto { font-size: 11px; fill: var(--grafite); font-family: var(--fonte); }
+.marco-texto { font-size: 11px; fill: var(--tinta); font-weight: 650; font-family: var(--fonte); }
+.rotulo-fim { font-size: 12px; font-weight: 750; fill: var(--tinta); font-family: var(--fonte); }
+.tetos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0.5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+.tetos li { padding: 0.9rem 1rem; background: var(--papel); border-radius: 4px; }
+.tetos b { display: block; font-size: var(--pequeno); }
+.tetos .c-valor { font-size: 1.375rem; }
+.linha-pontos { display: grid; gap: 0.1rem; padding: 0.45rem 0.5rem; border-radius: 4px; }
+.linha-pontos:hover, .linha-pontos:focus-visible { background: var(--papel-2); }
+.linha-pontos .lp-nome { display: flex; justify-content: space-between; gap: 0.75rem; font-size: var(--mini); line-height: 1.3; }
+.linha-pontos .lp-nome em { font-style: normal; color: var(--grafite); white-space: nowrap; }
+
+/* Dica flutuante */
+.dica {
+  position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  opacity: 0; transition: opacity 120ms;
+}
+.dica.visivel { opacity: 1; }
+.dica b { display: block; font-size: var(--pequeno); margin-bottom: 0.15rem; }
+
+/* Tabelas: cabeçalho fixo, números à direita, rolagem própria */
+.tabela-rolagem { overflow: auto; max-height: 30rem; border: 1px solid var(--linha); border-radius: 4px; background: var(--folha); }
+table { width: 100%; border-collapse: collapse; font-size: var(--mini); }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--papel-2); text-align: left; font-weight: 650; color: var(--grafite); line-height: 1.25; padding: 0; border-bottom: 1px solid var(--linha-forte); }
+th button { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-height: 44px; padding: 0.35rem 0.55rem; text-align: inherit; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+th button:hover, th[aria-sort] button { color: var(--tinta); }
+th .seta { display: inline-block; width: 0.8em; font-size: 0.8em; }
+th.num, td.num { text-align: right; }
+th.num button { justify-content: flex-end; }
+td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+tbody tr:hover { background: var(--papel); }
+td.nome { min-width: 10rem; }
+details.ver-tabela { margin-top: 1.25rem; border-top: 1px solid var(--linha); }
+details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--cobalto); cursor: pointer; }
+details.ver-tabela summary:hover { text-decoration: underline; }
+
+/* Imagens de reserva: aparecem só sem JavaScript */
+.reserva-img { display: block; width: 100%; height: auto; border-radius: 4px; outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; }
+.com-js .reserva-img { display: none; }
+
+/* O que fazer */
+.passos { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: passo; }
+.passos li { display: grid; grid-template-columns: 2.5rem 1fr; gap: 0.25rem 1rem; padding: 1.1rem 0; border-top: 1px solid var(--linha); counter-increment: passo; }
+.passos li:last-child { border-bottom: 1px solid var(--linha); }
+.passos li::before { content: counter(passo); grid-row: span 2; font-size: 1.75rem; font-weight: 750; color: var(--cobalto); line-height: 1; }
+.passos b { font-size: 1.0625rem; }
+.passos span { color: var(--grafite); font-size: var(--pequeno); max-width: 62ch; }
+
+/* Como foi feito */
+.feito { display: grid; margin: 0; }
+.feito > div { display: grid; gap: 0.2rem 2rem; padding: 1rem 0; border-top: 1px solid var(--linha); }
+.feito > div:last-child { border-bottom: 1px solid var(--linha); }
+.feito dt { font-weight: 700; }
+.feito dd { margin: 0; color: var(--grafite); min-width: 0; }
+@media (min-width: 40rem) { .feito > div { grid-template-columns: 9rem minmax(0, 1fr); } }
+pre { margin: 0.75rem 0 0; padding: 1rem; overflow-x: auto; background: var(--tinta); color: #E6E9EF; border-radius: 4px; font-size: 0.78rem; line-height: 1.5; }
+pre:focus-visible { outline-offset: 2px; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.15rem;
+  border: 1.5px solid var(--tinta); border-radius: 999px; color: var(--tinta); background: transparent;
+  font-weight: 600; font-size: var(--pequeno); text-decoration: none;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida);
+}
+.botao:hover { background: var(--tinta); color: var(--papel); text-decoration: none; }
+.botao:active { transform: scale(0.97); }
+.botao-principal { background: var(--cobalto); border-color: var(--cobalto); color: #fff; }
+.botao-principal:hover { background: var(--cobalto-escuro); border-color: var(--cobalto-escuro); color: #fff; }
+
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: var(--espaco-secao); padding: 1.5rem 0 2rem; border-top: 1px solid var(--linha); color: var(--grafite); font-size: var(--mini); }
+.rodape p { margin: 0; max-width: 70ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+@media print {
+  .cabecalho, .alternar, .sim-controles, .acoes { display: none; }
+  .tabela-rolagem { max-height: none; overflow: visible; }
+}
+</style>
+<noscript><style>.so-com-js { display: none !important; }</style></noscript>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="cabecalho">
+  <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <span>Luan Carvalho <small>· portfólio</small></span>
+  </a>
+  <nav aria-label="Seções do painel">
+    <ul>
+      <li class="nav-secao"><a href="#ranking">Ranking</a></li>
+      <li class="nav-secao"><a href="#simulador">Simulador</a></li>
+      <li class="nav-secao"><a href="#tetos">Tetos</a></li>
+      <li class="nav-secao"><a href="#instituicoes">Instituições</a></li>
+      <li class="nav-secao"><a href="#como-foi-feito">Como foi feito</a></li>
+      <li><a href="https://github.com/CarvalhoO3/juros-cartao-cheque-especial">Código</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="conteudo" class="miolo">
+  <section class="topo" aria-labelledby="titulo">
+    <p class="sobrelinha">Análise de dados · Banco Central do Brasil · {{periodo_series}}</p>
+    <h1 id="titulo">Quanto custa dever no cartão e no cheque especial</h1>
+    <p class="lide">Em {{mes_referencia}}, o rotativo do cartão cobrou em média <span class="grifo">{{mais_cara_aa}}% ao ano</span>, {{rotativo_vezes_inss}} vezes a taxa do consignado do INSS. Juntei as taxas médias de {{periodo_series}} para ver quanto isso pesa numa dívida e o que mudou com os tetos da lei.</p>
+    <p class="aviso">Análise de dados históricos do Banco Central. Não é recomendação de investimento, de banco ou de produto financeiro.</p>
+
+    <div class="regua" role="group" aria-labelledby="regua-titulo">
+      <h2 id="regua-titulo">Taxa média ao ano em {{mes_referencia}}, na mesma escala</h2>
+      <ol>
+        <li><span class="regua-rotulo"><span>Cartão de crédito rotativo</span><b>{{mais_cara_aa}}%</b></span><span class="regua-trilho" aria-hidden="true"><span class="regua-cheia forte" style="width: 100%"></span></span></li>
+        <li><span class="regua-rotulo"><span>Cheque especial</span><b>{{cheque_aa}}%</b></span><span class="regua-trilho" aria-hidden="true"><span class="regua-cheia media" style="width: {{regua_cheque_css}}%"></span></span></li>
+        <li><span class="regua-rotulo"><span>Consignado do INSS, a mais barata</span><b>{{mais_barata_aa}}%</b></span><span class="regua-trilho" aria-hidden="true"><span class="regua-cheia fraca" style="width: {{regua_inss_css}}%"></span></span></li>
+      </ol>
+      <p class="regua-nota">Ao mês, o rotativo custou <strong>{{mais_cara_am}}%</strong> e o cheque especial <strong>{{cheque_am}}%</strong> do valor devido. Juros sobre juros fazem a taxa ao ano ficar muito maior que 12 vezes a taxa ao mês.</p>
+    </div>
+
+    <ul class="indicadores" aria-label="Indicadores principais">
+      <li><span class="ind-rotulo">Pico do rotativo na série</span><span class="ind-valor">{{rot_pico_aa}}<small>% ao ano</small></span><span class="ind-contexto">Mês mais caro da série ({{periodo_series}}): {{rot_pico_mes}}. Em {{mes_referencia}}, {{mais_cara_aa}}%.</span></li>
+      <li><span class="ind-rotulo">R$ 1.000 em 12 meses no rotativo</span><span class="ind-valor">{{divida_rotativo}}</span><span class="ind-contexto">Conta de ilustração. Com o teto da lei, a dívida para em até {{divida_rotativo_teto}}.</span></li>
+      <li><span class="ind-rotulo">Rotativo antes e depois do teto</span><span class="ind-valor">{{rot_var_recente_pct}}<small>%</small></span><span class="ind-contexto">De {{rot_2023_aa}}% ao ano em 2023 para {{rot_recente_aa}}% nos últimos 12 meses. O teto limita o total cobrado, não a taxa.</span></li>
+      <li><span class="ind-rotulo">Cheque especial, 2019 contra 2021</span><span class="ind-valor">{{cheque_var_teto_pct}}<small>%</small></span><span class="ind-contexto">De {{cheque_2019_aa}}% para {{cheque_2021_aa}}% ao ano, depois do teto de 8% ao mês na taxa.</span></li>
+      <li><span class="ind-rotulo">As 10% mais caras no rotativo</span><span class="ind-valor">{{ban_rot_p90}}<small>% ou mais</small></span><span class="ind-contexto">As 10% mais baratas cobravam até {{ban_rot_p10}}%. São {{ban_rot_n}} instituições ({{ban_janela}}).</span></li>
+    </ul>
+  </section>
+
+  <section class="secao" id="ranking" aria-labelledby="s1">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 1</span>
+      <h2 id="s1">Que crédito cobra mais juros?</h2>
+      <p class="resposta">O <strong>rotativo do cartão</strong>, com {{mais_cara_aa}}% ao ano em {{mes_referencia}}. Depois vêm {{seguintes}}.</p>
+      <p class="apoio">A mais barata da lista é o {{mais_barata}}, com {{mais_barata_aa}}% ao ano. Passe o mouse ou toque numa barra para ver a média de 12 meses.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="medida-rank">
+          <legend>Mostrar a taxa</legend>
+          <button type="button" class="chip" data-valor="aa" aria-pressed="true">Ao ano</button>
+          <button type="button" class="chip" data-valor="am" aria-pressed="false">Ao mês</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="rank-titulo" aria-live="polite"></p>
+      <ul class="barras largas" id="graf-rank" aria-describedby="rank-titulo"></ul>
+      <div class="legenda so-com-js"><span><i style="background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta)"></i>rotativo do cartão</span><span><i style="background: var(--cobalto)"></i>cartão parcelado e cheque especial</span><span><i style="background: var(--contexto)"></i>demais modalidades</span></div>
+      <img class="reserva-img" src="graficos/ranking_taxas.png" alt="Ranking das taxas médias de juros ao ano por modalidade, com o rotativo do cartão no topo" loading="lazy">
+      <details class="ver-tabela so-com-js">
+        <summary>Ver o ranking em tabela</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela do ranking, com rolagem">
+          <table id="tab-rank">
+            <caption class="so-leitor">Taxa média por modalidade em {{mes_referencia}}. Use os botões do cabeçalho para ordenar.</caption>
+            <thead><tr>
+              <th scope="col" data-campo="nome" data-tipo="texto"><button type="button">Modalidade<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="am"><button type="button">% ao mês<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="aa"><button type="button">% ao ano<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="media12"><button type="button">Média de 12 meses (% ao ano)<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="vezes"><button type="button">Vezes o consignado INSS<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="simulador" aria-labelledby="s2">
+    <div class="secao-cabeca">
+      <span class="num">Ferramenta</span>
+      <h2 id="s2">Quanto vira uma dívida parada?</h2>
+      <p class="resposta">R$ 1.000 parados 12 meses viram <strong>{{divida_rotativo}}</strong> na taxa média do rotativo e {{divida_inss}} no consignado do INSS. Com o teto da lei, a dívida do cartão para em {{divida_rotativo_teto}}.</p>
+      <p class="apoio">Mude o valor, os meses e o teto. A parte listrada mostra quanto a dívida do cartão seria sem o teto, só para dar a medida da taxa.</p>
+    </div>
+    <div class="painel">
+      <div class="so-com-js">
+        <div class="sim-controles">
+          <div class="campo">
+            <label for="sim-valor">Valor devido</label>
+            <div class="campo-reais"><span aria-hidden="true">R$</span><input type="number" id="sim-valor" value="1000" min="1" max="1000000" step="50" inputmode="decimal" aria-describedby="sim-erro"></div>
+            <p class="erro" id="sim-erro" aria-live="polite"></p>
+          </div>
+          <div class="campo">
+            <label for="sim-meses">Meses sem pagar</label>
+            <div class="meses-linha"><input type="range" id="sim-meses" min="1" max="24" value="12" step="1"><output class="meses" id="sim-meses-saida" for="sim-meses">12 meses</output></div>
+            <label class="opcao"><input type="checkbox" id="sim-teto" checked> Aplicar o teto da lei no cartão</label>
+          </div>
+        </div>
+        <ul class="cartoes" id="sim-cartoes" aria-label="Resultado da simulação"></ul>
+        <p class="resumo-sim" id="sim-resumo" aria-live="polite"></p>
+        <ul class="barras largas" id="graf-sim" aria-label="Valor da dívida em cada modalidade"></ul>
+        <div class="legenda" id="sim-legenda"></div>
+        <p class="nota-grafico">Juros compostos pela taxa média ao mês de {{mes_referencia}}, fixa no período, sem pagamento, IOF, multa ou tarifas. Teto da Lei 14.690/2023: juros e encargos do rotativo e do parcelamento da fatura somados não passam do valor original da dívida. Na vida real o rotativo só dura até a fatura seguinte. Cada contrato tem taxa e prazo próprios.</p>
+      </div>
+      <img class="reserva-img" src="graficos/divida_1000_12_meses.png" alt="Quanto viram R$ 1.000 em 12 meses em cada modalidade, com e sem o teto da lei no cartão" loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="tetos" aria-labelledby="s3">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 2</span>
+      <h2 id="s3">O teto de juros baixou a taxa?</h2>
+      <p class="resposta">No rotativo, quase nada: {{rot_2023_aa}}% ao ano em 2023, {{rot_2024_aa}}% em 2024 e {{rot_recente_aa}}% nos últimos 12 meses. No cheque especial, onde o teto é na taxa, a média foi de {{cheque_2019_aa}}% em 2019 para {{cheque_2021_aa}}% em 2021.</p>
+      <p class="apoio">Os dois tetos funcionam de jeitos diferentes: o do cheque especial limita a taxa (8% ao mês desde 2020) e o do cartão limita o total cobrado (100% da dívida desde 2024). Comparar antes e depois mostra o que mudou, mas não prova a causa: a Selic também mudou.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="serie-linha">
+          <legend>Destacar</legend>
+          <button type="button" class="chip" data-valor="rotativo" aria-pressed="true">Rotativo</button>
+          <button type="button" class="chip" data-valor="cheque" aria-pressed="false">Cheque especial</button>
+          <button type="button" class="chip" data-valor="parcelado" aria-pressed="false">Cartão parcelado</button>
+          <button type="button" class="chip" data-valor="pf_total" aria-pressed="false">Total pessoa física</button>
+        </fieldset>
+        <fieldset class="alternar" id="periodo-linha">
+          <legend>Período</legend>
+          <button type="button" class="chip" data-valor="2011-03" aria-pressed="true">Desde 2011</button>
+          <button type="button" class="chip" data-valor="2019-01" aria-pressed="false">Desde 2019</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="linha-titulo" aria-live="polite"></p>
+      <div class="grafico so-com-js" id="graf-linha"></div>
+      <p class="so-leitor" id="linha-leitor" aria-live="polite"></p>
+      <div class="legenda so-com-js"><span><i class="linha-c"></i>modalidade destacada</span><span><i class="linha-g"></i>as outras três</span><span><i class="tracejado"></i>início de cada teto</span></div>
+      <img class="reserva-img" src="graficos/cartao_cheque_mensal.png" alt="Taxa média ao ano do rotativo, do parcelado e do cheque especial mês a mês desde 2016, com o início de cada teto marcado" loading="lazy">
+      <ul class="tetos" aria-label="Antes e depois de cada teto">
+        <li><b>Cheque especial, teto na taxa</b><span class="c-valor">{{cheque_var_teto_pct}}%</span><span class="c-extra">{{cheque_2019_aa}}% ao ano em 2019, {{cheque_2021_aa}}% em 2021. A taxa média mensal não passou de {{cheque_max_am_desde_teto}}% desde jun/2020.</span></li>
+        <li><b>Rotativo, teto no total cobrado</b><span class="c-valor">{{rot_var_2024_pct}}%</span><span class="c-extra">{{rot_2023_aa}}% ao ano em 2023, {{rot_2024_aa}}% em 2024. Nos últimos 12 meses, {{rot_var_recente_pct}}% contra 2023. Num teste de permutação com os meses de 2023 contra os de {{est_rot_janela_depois}}, uma diferença desse tamanho aparece por acaso com chance {{est_rot_p}}.</span></li>
+      </ul>
+      <details class="ver-tabela so-com-js">
+        <summary>Ver a média de cada ano em tabela</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela da média anual, com rolagem">
+          <table id="tab-ano">
+            <caption class="so-leitor">Média simples das taxas mensais de cada ano, em % ao ano. Use os botões do cabeçalho para ordenar.</caption>
+            <thead><tr>
+              <th scope="col" class="num" data-campo="ano"><button type="button">Ano<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="rotativo"><button type="button">Rotativo<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="parcelado"><button type="button">Parcelado<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="cheque"><button type="button">Cheque especial<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="instituicoes" aria-labelledby="s4">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 3</span>
+      <h2 id="s4">A taxa muda de uma instituição para outra?</h2>
+      <p class="resposta">Muito. No rotativo, entre {{ban_rot_n}} instituições, as 10% mais baratas cobravam até <strong>{{ban_rot_p10}}%</strong> ao ano e as 10% mais caras <strong>{{ban_rot_p90}}%</strong> ou mais.</p>
+      <p class="apoio">No consignado do INSS a faixa é estreita: {{ban_inss_p10}}% a {{ban_inss_p90}}%. Cada ponto é uma instituição, sem nome: o objetivo é medir a diferença, não indicar banco. Janela de {{ban_janela}}, só taxas prefixadas.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="ordem-pontos">
+          <legend>Ordenar</legend>
+          <button type="button" class="chip" data-valor="mediana" aria-pressed="true">Pela mediana</button>
+          <button type="button" class="chip" data-valor="razao" aria-pressed="false">Pela distância entre as pontas</button>
+        </fieldset>
+        <fieldset class="alternar" id="zoom-pontos">
+          <legend>Escala</legend>
+          <button type="button" class="chip" data-valor="1400" aria-pressed="true">Até 1.400%</button>
+          <button type="button" class="chip" data-valor="200" aria-pressed="false">Até 200%</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="pontos-titulo" aria-live="polite"></p>
+      <div class="grafico so-com-js" id="graf-pontos"></div>
+      <div class="legenda so-com-js"><span><i class="ponto"></i>uma instituição</span><span><i class="faixa"></i>metade do meio (P25 a P75)</span><span><i class="mediana"></i>mediana</span></div>
+      <img class="reserva-img" src="graficos/diferenca_entre_bancos.png" alt="Faixa de taxas ao ano entre instituições em cada modalidade, das 10% mais baratas às 10% mais caras" loading="lazy">
+      <details class="ver-tabela so-com-js">
+        <summary>Ver os percentis em tabela</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela dos percentis entre instituições, com rolagem">
+          <table id="tab-ban">
+            <caption class="so-leitor">Taxa ao ano entre instituições, por modalidade. Use os botões do cabeçalho para ordenar.</caption>
+            <thead><tr>
+              <th scope="col" data-campo="nome" data-tipo="texto"><button type="button">Modalidade<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="n"><button type="button">Instituições<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="p10"><button type="button">P10<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="mediana"><button type="button">Mediana<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="p90"><button type="button">P90<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="razao"><button type="button">P90 sobre P10<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="o-que-fazer" aria-labelledby="s5">
+    <div class="secao-cabeca">
+      <span class="num">Na prática</span>
+      <h2 id="s5">O que dá para fazer com isso</h2>
+      <p class="apoio">Para quem organiza o orçamento da casa ou atende pessoas com dívida (RH, educação financeira, cooperativa, ONG). São leituras de médias de mercado, não indicação de banco ou produto.</p>
+    </div>
+    <ol class="passos">
+      <li><b>Tratar rotativo e cheque especial como emergência de poucos dias.</b><span>Na taxa média, cada mês no rotativo custa {{mais_cara_am}}% e no cheque especial {{cheque_am}}% do valor devido.</span></li>
+      <li><b>Comparar a taxa antes de aceitar uma troca de dívida.</b><span>Na ilustração de R$ 1.000 por 12 meses, sair do cheque especial para o crédito pessoal não consignado na taxa média reduz os juros em {{economia_cheque_para_nao_consig}}; para o consignado do INSS, em {{economia_cheque_para_inss}}. Vale olhar o custo efetivo total do contrato, que inclui tarifas e IOF.</span></li>
+      <li><b>Pesquisar mais de uma instituição.</b><span>Na mesma modalidade a taxa muda muito: no rotativo, as 10% mais baratas cobravam até {{ban_rot_p10}}% ao ano e as 10% mais caras {{ban_rot_p90}}% ou mais.</span></li>
+    </ol>
+  </section>
+
+  <section class="secao" id="como-foi-feito" aria-labelledby="s6">
+    <div class="secao-cabeca">
+      <span class="num">Método</span>
+      <h2 id="s6">Como foi feito</h2>
+      <p class="apoio">Os números desta página saem dos arquivos em resultados/, gerados por consultas SQL que o analise.py roda num banco SQLite.</p>
+    </div>
+    <div>
+      <dl class="feito">
+        <div><dt>Fonte</dt><dd>Banco Central do Brasil: <a href="https://www3.bcb.gov.br/sgspub/">SGS</a> ({{series_sgs}} séries de taxa média de juros para pessoa física, ao mês e ao ano) e <a href="https://dadosabertos.bcb.gov.br/dataset/taxas-de-juros-de-operacoes-de-credito">taxas de juros por instituição financeira</a> (API Olinda).</dd></div>
+        <div><dt>Licença</dt><dd>Open Data Commons Open Database License (ODbL), indicada na página de cada conjunto no <a href="https://dadosabertos.bcb.gov.br/dataset/22022-taxa-media-de-juros-das-operacoes-de-credito-com-recursos-livres---pessoas-fisicas---cartao-d">Portal de Dados Abertos do BCB</a>.</dd></div>
+        <div><dt>Período</dt><dd>{{periodo_series}}, {{meses_por_serie}} meses por série. Base por instituição: janela de {{ban_janela}}, {{ban_instituicoes_total}} linhas de instituição e modalidade.</dd></div>
+        <div><dt>Conferência</dt><dd>Nenhum mês faltando, repetido, vazio ou negativo. A taxa ao ano bate com a taxa ao mês capitalizada por 12 meses (diferença máxima de {{maior_dif_mes_ano_pp}} ponto percentual, arredondamento do BCB).</dd></div>
+        <div><dt>SQL</dt><dd>{{n_consultas}} consultas comentadas, com CTE e funções de janela. Os percentis entre instituições saem assim, porque o SQLite não tem PERCENTILE_CONT:
+<pre tabindex="0"><code>WITH ord AS (
+    SELECT id, taxa_aa,
+           ROW_NUMBER() OVER (PARTITION BY id ORDER BY taxa_aa) AS pos,
+           COUNT(*)     OVER (PARTITION BY id)                  AS n
+    FROM taxas_if
+)
+SELECT id, n,
+    MAX(CASE WHEN pos = MAX(1, CAST(CEIL(0.10 * n) AS INT)) THEN taxa_aa END) AS p10,
+    MAX(CASE WHEN pos = MAX(1, CAST(CEIL(0.50 * n) AS INT)) THEN taxa_aa END) AS mediana,
+    MAX(CASE WHEN pos = MAX(1, CAST(CEIL(0.90 * n) AS INT)) THEN taxa_aa END) AS p90
+FROM ord
+GROUP BY id;</code></pre></dd></div>
+        <div><dt>Cuidados</dt><dd>Taxa média é média de mercado; a de cada pessoa depende do banco, do prazo e do histórico. A dívida parada é ilustração. A base por instituição dá o mesmo peso a cada instituição, sem considerar o volume emprestado, e tem taxas quase zero (promoções, poucos contratos), por isso a comparação usa P10 e P90.</dd></div>
+      </dl>
+      <div class="acoes">
+        <a class="botao botao-principal" href="https://github.com/CarvalhoO3/juros-cartao-cheque-especial">Ver o código no GitHub</a>
+        <a class="botao" href="https://carvalhoo3.github.io/">Voltar ao portfólio</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>Fonte: Banco Central do Brasil (SGS e taxas de juros por instituição), licença ODbL. Análise de dados históricos; não é recomendação de investimento, de banco ou de produto financeiro.</p>
+    <p>Luan Carvalho · SQL (SQLite) · Python (pandas, matplotlib)</p>
+  </footer>
+</main>
+
+<div class="dica" id="dica" aria-hidden="true"></div>
+
+<script id="dados" type="application/json">{{dados_json}}</script>
+<script>
+(function () {
+  "use strict";
+  document.documentElement.classList.add("com-js");
+  var D = JSON.parse(document.getElementById("dados").textContent);
+  var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var SVG = "http://www.w3.org/2000/svg";
+
+  // ---------- formatação ----------
+  function num(v, casas) {
+    if (v === null || v === undefined) return "sem dado";
+    return v.toLocaleString("pt-BR", { minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0 });
+  }
+  function pct(v, casas) { return num(v, casas === undefined ? 1 : casas) + "%"; }
+  function reais(v) { return "R$ " + num(Math.round(v)); }
+  var MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  function rotMes(m) { var p = m.split("-"); return MESES[+p[1] - 1] + "/" + p[0]; }
+  function el(tag, cls, texto) { var e = document.createElement(tag); if (cls) e.className = cls; if (texto !== undefined) e.textContent = texto; return e; }
+  function sv(tag, attrs) { var e = document.createElementNS(SVG, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  var NOME = {}; D.ranking.forEach(function (r) { NOME[r.id] = r.curto; }); NOME.pf_total = "Total pessoa física";
+
+  // ---------- dica flutuante (mouse, toque e teclado) ----------
+  var dica = document.getElementById("dica");
+  function mostrarDica(alvo, linhas, x, y) {
+    dica.textContent = "";
+    linhas.forEach(function (l, i) { dica.appendChild(el(i === 0 ? "b" : "div", null, l)); });
+    if (x === undefined) { var r = alvo.getBoundingClientRect(); x = r.left + Math.min(r.width / 2, 160); y = r.top; }
+    dica.classList.add("visivel");
+    var w = dica.offsetWidth, h = dica.offsetHeight;
+    var left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8);
+    var top = y - h - 12; if (top < 60) top = y + 22;
+    dica.style.transform = "translate(" + Math.round(left) + "px," + Math.round(top) + "px)";
+  }
+  function esconderDica() { dica.classList.remove("visivel"); }
+  function ligarDica(alvo, linhas) {
+    alvo.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") mostrarDica(alvo, typeof linhas === "function" ? linhas() : linhas, e.clientX, e.clientY); });
+    alvo.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") mostrarDica(alvo, typeof linhas === "function" ? linhas() : linhas, e.clientX, e.clientY); });
+    alvo.addEventListener("pointerleave", esconderDica);
+    alvo.addEventListener("focus", function () { if (alvo.matches(":focus-visible")) mostrarDica(alvo, typeof linhas === "function" ? linhas() : linhas); });
+    alvo.addEventListener("blur", esconderDica);
+  }
+  window.addEventListener("scroll", esconderDica, { passive: true });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") esconderDica(); });
+
+  function alternar(grupo, aoMudar) {
+    var botoes = grupo.querySelectorAll(".chip");
+    botoes.forEach(function (b) {
+      b.addEventListener("click", function () {
+        botoes.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        aoMudar(b.dataset.valor);
+      });
+    });
+  }
+
+  // ---------- barras horizontais ----------
+  // itens: [{chave, nome, valor, fantasma, rotulo, classe, dica:[...]}]
+  // ao trocar a medida, as barras existentes mudam de tamanho em vez de piscar
+  function desenharBarras(lista, itens, max, ref) {
+    var antes = {};
+    lista.querySelectorAll(".barra").forEach(function (b) {
+      antes[b.dataset.chave] = { c: b.querySelector(".barra-cheia").style.transform, f: (b.querySelector(".barra-fantasma") || {}).style };
+    });
+    var primeira = !lista.children.length;
+    lista.textContent = "";
+    var animar = [];
+    itens.forEach(function (it) {
+      var li = el("li");
+      var linha = el("div", "barra"); linha.tabIndex = 0; linha.dataset.chave = it.chave;
+      linha.appendChild(el("span", "barra-nome", it.nome));
+      var trilho = el("span", "barra-trilho"); trilho.setAttribute("aria-hidden", "true");
+      var finais = [];
+      if (it.fantasma) {
+        var f = el("span", "barra-fantasma"); var ff = "scaleX(" + Math.max(it.fantasma / max, 0.004) + ")";
+        f.style.transform = ff; trilho.appendChild(f); finais.push([f, ff, antes[it.chave] && antes[it.chave].f ? antes[it.chave].f.transform : null]);
+      }
+      var cheia = el("span", "barra-cheia " + (it.classe || ""));
+      var fc = "scaleX(" + Math.max(it.valor / max, 0.004) + ")";
+      cheia.style.transform = fc; trilho.appendChild(cheia);
+      finais.push([cheia, fc, antes[it.chave] ? antes[it.chave].c : null]);
+      if (ref) { var m = el("span", "barra-ref"); m.style.left = (100 * ref / max) + "%"; trilho.appendChild(m); }
+      linha.appendChild(trilho);
+      linha.appendChild(el("span", "barra-valor", it.rotulo));
+      linha.appendChild(el("span", "so-leitor", ". " + it.dica.slice(1).join(". ")));
+      ligarDica(linha, it.dica);
+      li.appendChild(linha); lista.appendChild(li);
+      finais.forEach(function (p) {
+        if (calmo) return;
+        if (primeira) { p[0].style.transform = "scaleX(0)"; animar.push(p); }
+        else if (p[2] && p[2] !== p[1]) { p[0].style.transform = p[2]; animar.push(p); }
+      });
+    });
+    if (animar.length) requestAnimationFrame(function () { requestAnimationFrame(function () {
+      animar.forEach(function (p, i) { if (primeira) p[0].style.transitionDelay = Math.min(i * 25, 300) + "ms"; p[0].style.transform = p[1]; });
+      if (primeira) setTimeout(function () { animar.forEach(function (p) { p[0].style.transitionDelay = ""; }); }, 900);
+    }); });
+  }
+  function classeModalidade(id) { return id === "rotativo" ? "marcada" : (id === "parcelado" || id === "cheque") ? "" : "contexto"; }
+
+  // ---------- 1. ranking ----------
+  var listaRank = document.getElementById("graf-rank");
+  function desenharRank(medida) {
+    var aa = medida === "aa";
+    var itens = D.ranking.slice().sort(function (a, b) { return b[medida] - a[medida]; });
+    var max = Math.max.apply(null, itens.map(function (r) { return r[medida]; }));
+    document.getElementById("rank-titulo").textContent = (aa ? "Taxa média ao ano" : "Taxa média ao mês") + ", pessoa física, " + D.mes_referencia;
+    desenharBarras(listaRank, itens.map(function (r) {
+      return {
+        chave: r.id, nome: r.nome, valor: r[medida], rotulo: pct(r[medida], aa ? 1 : 2), classe: classeModalidade(r.id),
+        dica: [r.nome, pct(r.aa) + " ao ano · " + pct(r.am, 2) + " ao mês", "Média dos últimos 12 meses: " + pct(r.media12) + " ao ano", num(r.vezes, 1) + " vezes a taxa do consignado do INSS"]
+      };
+    }), max, null);
+  }
+  alternar(document.getElementById("medida-rank"), desenharRank);
+
+  // ---------- tabelas ordenáveis ----------
+  function tabelaOrdenavel(tabela, lista, estado, linha) {
+    function desenhar() {
+      var c = estado.campo, s = estado.asc ? 1 : -1;
+      var corpo = tabela.tBodies[0]; corpo.textContent = "";
+      lista.slice().sort(function (a, b) {
+        var x = a[c], y = b[c];
+        if (x === null) return 1; if (y === null) return -1;
+        return (typeof x === "string" ? x.localeCompare(y, "pt-BR") : x - y) * s;
+      }).forEach(function (r) { var tr = el("tr"); linha(r).forEach(function (cel) { tr.appendChild(el("td", cel[1], cel[0])); }); corpo.appendChild(tr); });
+      tabela.querySelectorAll("th[data-campo]").forEach(function (th) {
+        var ativo = th.dataset.campo === estado.campo;
+        if (ativo) th.setAttribute("aria-sort", estado.asc ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
+        th.querySelector(".seta").textContent = ativo ? (estado.asc ? "▲" : "▼") : "";
+      });
+    }
+    tabela.querySelectorAll("th[data-campo]").forEach(function (th) {
+      th.querySelector("button").addEventListener("click", function () {
+        if (estado.campo === th.dataset.campo) estado.asc = !estado.asc;
+        else { estado.campo = th.dataset.campo; estado.asc = th.dataset.tipo === "texto"; }
+        desenhar();
+      });
+    });
+    desenhar();
+  }
+  tabelaOrdenavel(document.getElementById("tab-rank"), D.ranking, { campo: "aa", asc: false }, function (r) {
+    return [[r.nome, "nome"], [pct(r.am, 2), "num"], [pct(r.aa), "num"], [pct(r.media12), "num"], [num(r.vezes, 1), "num"]];
+  });
+  tabelaOrdenavel(document.getElementById("tab-ano"), D.anual, { campo: "ano", asc: false }, function (r) {
+    return [[String(r.ano) + (r.meses < 12 ? " (" + r.meses + " meses)" : ""), "num"], [pct(r.rotativo), "num"], [pct(r.parcelado), "num"], [pct(r.cheque), "num"]];
+  });
+  tabelaOrdenavel(document.getElementById("tab-ban"), D.bancos, { campo: "mediana", asc: false }, function (r) {
+    return [[r.nome, "nome"], [num(r.n), "num"], [pct(r.p10), "num"], [pct(r.mediana), "num"], [pct(r.p90), "num"], [num(r.razao, 1) + " vezes", "num"]];
+  });
+
+  // ---------- 2. simulador ----------
+  var campoValor = document.getElementById("sim-valor"), campoMeses = document.getElementById("sim-meses");
+  var campoTeto = document.getElementById("sim-teto"), erro = document.getElementById("sim-erro");
+  var simValor = 1000;
+  function simular() {
+    var n = +campoMeses.value, teto = campoTeto.checked;
+    document.getElementById("sim-meses-saida").textContent = n + (n === 1 ? " mês" : " meses");
+    var linhas = D.simulador.map(function (s) {
+      var livre = simValor * Math.pow(1 + s.am / 100, n);
+      var final = s.teto && teto ? Math.min(livre, 2 * simValor) : livre;
+      return { s: s, livre: livre, final: final, cortado: s.teto && teto && livre > final };
+    });
+    linhas.sort(function (a, b) { return b.final - a.final; });
+    var max = Math.max.apply(null, linhas.map(function (l) { return l.livre; }));
+    desenharBarras(document.getElementById("graf-sim"), linhas.map(function (l) {
+      var d = [l.s.nome, "Taxa média: " + pct(l.s.am, 2) + " ao mês", "Dívida: " + reais(l.final) + " (juros de " + reais(l.final - simValor) + ")"];
+      if (l.cortado) d.push("Sem o teto da lei seria " + reais(l.livre));
+      return { chave: l.s.id, nome: l.s.nome, valor: l.final, fantasma: l.cortado ? l.livre : 0, rotulo: reais(l.final), classe: classeModalidade(l.s.id), dica: d };
+    }), max, simValor);
+    var porId = {}; linhas.forEach(function (l) { porId[l.s.id] = l; });
+    var cartoes = document.getElementById("sim-cartoes"); cartoes.textContent = "";
+    [["rotativo", true], ["cheque", false], ["consig_inss", false]].forEach(function (par) {
+      var l = porId[par[0]], li = el("li", par[1] ? "destaque" : "");
+      li.appendChild(el("span", "c-rotulo", l.s.nome));
+      li.appendChild(el("span", "c-valor", reais(l.final)));
+      li.appendChild(el("span", "c-extra", l.cortado ? "sem o teto: " + reais(l.livre) : "juros: " + reais(l.final - simValor)));
+      cartoes.appendChild(li);
+    });
+    var topo = linhas[0], fim = linhas[linhas.length - 1];
+    document.getElementById("sim-resumo").textContent = "Em " + n + (n === 1 ? " mês" : " meses") + ", " + reais(simValor) + " viram " + reais(topo.final) + " no " + topo.s.frase +
+      ", a mais cara nesse cenário, e " + reais(fim.final) + " no " + fim.s.frase + ", a mais barata.";
+    var leg = document.getElementById("sim-legenda"); leg.textContent = "";
+    [["background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta)", "rotativo do cartão"], ["background: var(--cobalto)", "cartão parcelado e cheque especial"], ["background: var(--contexto)", "demais modalidades"]].forEach(function (p) {
+      var s = el("span"), i = el("i"); i.setAttribute("style", p[0]); s.appendChild(i); s.appendChild(document.createTextNode(p[1])); leg.appendChild(s);
+    });
+    var s2 = el("span"), i2 = el("i", "tracejado"); s2.appendChild(i2); s2.appendChild(document.createTextNode("valor emprestado")); leg.appendChild(s2);
+    if (teto) { var s3 = el("span"), i3 = el("i", "fantasma"); s3.appendChild(i3); s3.appendChild(document.createTextNode("o que o teto corta")); leg.appendChild(s3); }
+  }
+  campoValor.addEventListener("input", function () {
+    var v = parseFloat(campoValor.value);
+    if (!(v >= 1 && v <= 1000000)) {
+      campoValor.setAttribute("aria-invalid", "true");
+      erro.textContent = "Digite um valor entre R$ 1 e R$ 1.000.000. O gráfico mostra o último valor válido.";
+      return;
+    }
+    campoValor.removeAttribute("aria-invalid"); erro.textContent = "";
+    simValor = v; simular();
+  });
+  campoMeses.addEventListener("input", simular);
+  campoTeto.addEventListener("change", simular);
+
+  // ---------- 3. linha mês a mês ----------
+  var estadoLinha = { serie: "rotativo", inicio: "2011-03", idx: null };
+  var alvoLinha = document.getElementById("graf-linha");
+  var SERIES = ["rotativo", "cheque", "parcelado", "pf_total"];
+  var MARCOS = [["2020-01", "teto do cheque especial"], ["2024-01", "teto do cartão"]];
+  function desenharLinha() {
+    var todos = D.mensal.rotativo.meses, ini = todos.indexOf(estadoLinha.inicio);
+    var meses = todos.slice(ini);
+    var W = Math.max(alvoLinha.clientWidth, 280), estreito = W < 560;
+    var H = estreito ? 290 : 350, m = { l: 44, r: estreito ? 12 : 16, t: 44, b: 28 };
+    var vals = []; SERIES.forEach(function (s) { vals = vals.concat(D.mensal[s].ao_ano.slice(ini)); });
+    var passo = estreito ? 200 : 100, yMax = Math.ceil(Math.max.apply(null, vals) / passo) * passo;
+    function x(i) { return m.l + i * (W - m.l - m.r) / (meses.length - 1); }
+    function y(v) { return m.t + (1 - v / yMax) * (H - m.t - m.b); }
+    alvoLinha.textContent = "";
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, tabindex: "0", role: "img",
+      "aria-label": "Gráfico de linha da taxa média ao ano, mês a mês. Use as setas para percorrer os meses." });
+    for (var v = 0; v <= yMax; v += passo) {
+      svg.appendChild(sv("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v === 0 ? "rgba(24,32,45,.32)" : "rgba(24,32,45,.1)" }));
+      var t = sv("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end", "class": "eixo-texto" }); t.textContent = num(v) + "%"; svg.appendChild(t);
+    }
+    var pulo = meses.length > 100 ? (estreito ? 3 : 2) : 1;
+    meses.forEach(function (mes, i) {
+      if (!mes.endsWith("-01")) return;
+      var ano = +mes.slice(0, 4); if ((ano - 2011) % pulo !== 0 && pulo > 1) return;
+      var tx = sv("text", { x: x(i), y: H - 8, "text-anchor": "middle", "class": "eixo-texto" }); tx.textContent = estreito ? "'" + mes.slice(2, 4) : mes.slice(0, 4); svg.appendChild(tx);
+    });
+    MARCOS.forEach(function (mc, k) {
+      var i = meses.indexOf(mc[0]); if (i < 0) return;
+      svg.appendChild(sv("line", { x1: x(i), x2: x(i), y1: k === 0 ? m.t - 38 : m.t - 22, y2: H - m.b, stroke: "#18202D", "stroke-width": 1.5, "stroke-dasharray": "4 4" }));
+      // um rótulo por linha de texto, para os dois não se encostarem no celular
+      var tt = sv("text", { x: x(i) + (k === 1 ? -4 : 4), y: k === 0 ? m.t - 26 : m.t - 10, "text-anchor": k === 1 ? "end" : "start", "class": "marco-texto" });
+      tt.textContent = mc[1]; svg.appendChild(tt);
+    });
+    function caminho(serie) {
+      return D.mensal[serie].ao_ano.slice(ini).map(function (v, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); }).join(" ");
+    }
+    SERIES.forEach(function (s) { if (s !== estadoLinha.serie) svg.appendChild(sv("path", { d: caminho(s), fill: "none", stroke: "#7D8696", "stroke-width": 1.5, opacity: 0.7, "stroke-linejoin": "round" })); });
+    var principal = sv("path", { d: caminho(estadoLinha.serie), fill: "none", stroke: "#2B45D8", "stroke-width": 2.5, "stroke-linejoin": "round" });
+    svg.appendChild(principal);
+    var serieVals = D.mensal[estadoLinha.serie].ao_ano.slice(ini), ult = serieVals.length - 1;
+    svg.appendChild(sv("circle", { cx: x(ult), cy: y(serieVals[ult]), r: 4.5, fill: "#2B45D8", stroke: "#F7F8F5", "stroke-width": 2 }));
+    var rf = sv("text", { x: x(ult) - 6, y: y(serieVals[ult]) - 10, "text-anchor": "end", "class": "rotulo-fim" });
+    rf.textContent = pct(serieVals[ult]); svg.appendChild(rf);
+    if (!calmo && desenharLinha.anterior !== estadoLinha.serie + estadoLinha.inicio) {
+      var comp = principal.getTotalLength ? principal.getTotalLength() : 0;
+      if (comp) { principal.style.strokeDasharray = comp; principal.style.strokeDashoffset = comp; principal.getBoundingClientRect(); principal.style.transition = "stroke-dashoffset 700ms cubic-bezier(0.16,1,0.3,1)"; principal.style.strokeDashoffset = 0; }
+    }
+    desenharLinha.anterior = estadoLinha.serie + estadoLinha.inicio;
+    var cruz = sv("line", { y1: m.t, y2: H - m.b, stroke: "#18202D", "stroke-width": 1, opacity: 0 });
+    var bola = sv("circle", { r: 5, fill: "#F2C230", stroke: "#18202D", "stroke-width": 1.5, opacity: 0 });
+    svg.appendChild(cruz); svg.appendChild(bola);
+    function marcar(i, px, py) {
+      i = Math.max(0, Math.min(meses.length - 1, i)); estadoLinha.idx = i;
+      cruz.setAttribute("x1", x(i)); cruz.setAttribute("x2", x(i)); cruz.setAttribute("opacity", 0.5);
+      bola.setAttribute("cx", x(i)); bola.setAttribute("cy", y(serieVals[i])); bola.setAttribute("opacity", 1);
+      var linhas = [rotMes(meses[i])];
+      [estadoLinha.serie].concat(SERIES.filter(function (s) { return s !== estadoLinha.serie; })).forEach(function (s) {
+        linhas.push(NOME[s] + ": " + pct(D.mensal[s].ao_ano[ini + i]) + " ao ano");
+      });
+      var r = svg.getBoundingClientRect(), escala = r.width / W;
+      mostrarDica(svg, linhas, px !== undefined ? px : r.left + x(i) * escala, py !== undefined ? py : r.top + y(serieVals[i]) * escala);
+      document.getElementById("linha-leitor").textContent = linhas.join(". ");
+    }
+    function apagar() { cruz.setAttribute("opacity", 0); bola.setAttribute("opacity", 0); esconderDica(); }
+    function indicePorX(cx) { var r = svg.getBoundingClientRect(); var px = (cx - r.left) * W / r.width; return Math.round((px - m.l) / ((W - m.l - m.r) / (meses.length - 1))); }
+    svg.addEventListener("pointermove", function (e) { marcar(indicePorX(e.clientX), e.clientX, e.clientY); });
+    svg.addEventListener("pointerdown", function (e) { marcar(indicePorX(e.clientX), e.clientX, e.clientY); });
+    svg.addEventListener("pointerleave", apagar);
+    svg.addEventListener("blur", apagar);
+    svg.addEventListener("focus", function () { if (svg.matches(":focus-visible")) marcar(estadoLinha.idx === null ? meses.length - 1 : estadoLinha.idx); });
+    svg.addEventListener("keydown", function (e) {
+      var i = estadoLinha.idx === null ? meses.length - 1 : estadoLinha.idx;
+      var mapa = { ArrowLeft: -1, ArrowRight: 1, PageUp: -12, PageDown: 12 };
+      if (e.key in mapa) { e.preventDefault(); marcar(i + mapa[e.key]); }
+      else if (e.key === "Home") { e.preventDefault(); marcar(0); }
+      else if (e.key === "End") { e.preventDefault(); marcar(meses.length - 1); }
+    });
+    alvoLinha.appendChild(svg);
+    var ultimo = serieVals[ult];
+    document.getElementById("linha-titulo").textContent = NOME[estadoLinha.serie] + ", taxa média ao ano, de " + rotMes(meses[0]) + " a " + rotMes(meses[ult]) + " · último mês: " + pct(ultimo);
+  }
+  alternar(document.getElementById("serie-linha"), function (v) { estadoLinha.serie = v; desenharLinha(); });
+  alternar(document.getElementById("periodo-linha"), function (v) { estadoLinha.inicio = v; estadoLinha.idx = null; desenharLinha(); });
+
+  // ---------- 4. pontos por instituição ----------
+  var estadoPontos = { ordem: "mediana", max: 1400 };
+  var alvoPontos = document.getElementById("graf-pontos");
+  function desenharPontos() {
+    var W = Math.max(alvoPontos.clientWidth - 16, 260), H = 30, ml = 4, mr = 10, max = estadoPontos.max;
+    function x(v) { return ml + Math.min(v, max) / max * (W - ml - mr); }
+    var lista = D.bancos.slice().sort(function (a, b) { return b[estadoPontos.ordem] - a[estadoPontos.ordem]; });
+    alvoPontos.textContent = "";
+    lista.forEach(function (b) {
+      var pts = D.pontos[b.id], acima = pts.filter(function (p) { return p[0] > max; }).length;
+      var linha = el("div", "linha-pontos"); linha.tabIndex = 0;
+      var nome = el("span", "lp-nome"); nome.appendChild(el("span", null, b.nome));
+      nome.appendChild(el("em", null, b.n + " instituições" + (acima ? " · " + acima + " acima de " + num(max) + "%" : "")));
+      linha.appendChild(nome);
+      var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "aria-hidden": "true" });
+      svg.appendChild(sv("rect", { x: x(b.p25), y: 6, width: Math.max(x(b.p75) - x(b.p25), 2), height: H - 12, rx: 3, fill: "#C9D0F5" }));
+      svg.appendChild(sv("line", { x1: x(b.p10), x2: x(b.p90), y1: H / 2, y2: H / 2, stroke: "#7D8696", "stroke-width": 1 }));
+      var grupo = sv("g", {});
+      pts.forEach(function (p, i) {
+        var jit = ((i * 0.618034) % 1 - 0.5) * (H - 14);
+        grupo.appendChild(sv("circle", { cx: x(p[0]), cy: H / 2 + jit, r: 3.2, fill: "#2B45D8", "fill-opacity": 0.55 }));
+      });
+      svg.appendChild(grupo);
+      svg.appendChild(sv("rect", { x: x(b.mediana) - 2, y: 3, width: 4, height: H - 6, fill: "#F2C230", stroke: "#18202D", "stroke-width": 1 }));
+      linha.appendChild(svg);
+      var resumo = [b.nome, b.n + " instituições na janela", "10% mais baratas: até " + pct(b.p10) + " ao ano", "Mediana: " + pct(b.mediana) + " · 10% mais caras: " + pct(b.p90) + " ou mais", "P90 é " + num(b.razao, 1) + " vezes o P10"];
+      linha.appendChild(el("span", "so-leitor", ". " + resumo.slice(1).join(". ")));
+      // mouse: a dica mostra a instituição mais perto do ponteiro; toque e teclado: o resumo da modalidade
+      linha.addEventListener("pointermove", function (e) {
+        if (e.pointerType !== "mouse") return;
+        var r = svg.getBoundingClientRect(), v = ((e.clientX - r.left) * W / r.width - ml) / (W - ml - mr) * max, perto = null, dist = Infinity;
+        pts.forEach(function (p, i) { var d = Math.abs(Math.min(p[0], max) - v); if (d < dist) { dist = d; perto = i; } });
+        var escalaPx = (W - ml - mr) / max * r.width / W;
+        if (e.clientY >= r.top && e.clientY <= r.bottom && dist * escalaPx < 8) {
+          var p = pts[perto];
+          mostrarDica(linha, ["Uma instituição: " + pct(p[0]) + " ao ano", pct(p[1], 2) + " ao mês", "Posição " + (perto + 1) + " de " + b.n + " (1 = a mais barata)"], e.clientX, e.clientY);
+        } else mostrarDica(linha, resumo, e.clientX, e.clientY);
+      });
+      linha.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") mostrarDica(linha, resumo, e.clientX, e.clientY); });
+      linha.addEventListener("pointerleave", esconderDica);
+      linha.addEventListener("focus", function () { if (linha.matches(":focus-visible")) mostrarDica(linha, resumo); });
+      linha.addEventListener("blur", esconderDica);
+      alvoPontos.appendChild(linha);
+    });
+    var eixo = sv("svg", { viewBox: "0 0 " + W + " 20", width: W, height: 20, "aria-hidden": "true" });
+    var passo = max > 500 ? (W < 500 ? 400 : 200) : 50;
+    for (var v = 0; v <= max; v += passo) {
+      var t = sv("text", { x: x(v), y: 14, "text-anchor": v === 0 ? "start" : (v === max ? "end" : "middle"), "class": "eixo-texto" }); t.textContent = num(v) + "%"; eixo.appendChild(t);
+    }
+    var caixa = el("div"); caixa.style.padding = "0 0.5rem"; caixa.appendChild(eixo); alvoPontos.appendChild(caixa);
+    document.getElementById("pontos-titulo").textContent = "Taxa ao ano de cada instituição, por modalidade, de 0% a " + num(max) + "%" + (estadoPontos.ordem === "razao" ? " · ordem: maior distância entre as pontas" : " · ordem: maior mediana");
+  }
+  alternar(document.getElementById("ordem-pontos"), function (v) { estadoPontos.ordem = v; desenharPontos(); });
+  alternar(document.getElementById("zoom-pontos"), function (v) { estadoPontos.max = +v; desenharPontos(); });
+
+  // redesenha os gráficos em SVG quando a largura muda (girar o celular, redimensionar)
+  desenharRank("aa"); simular(); desenharLinha(); desenharPontos();
+  var larguras = { "graf-linha": Math.round(alvoLinha.getBoundingClientRect().width), "graf-pontos": Math.round(alvoPontos.getBoundingClientRect().width) };
+  if (window.ResizeObserver) {
+    var obs = new ResizeObserver(function (entradas) {
+      entradas.forEach(function (en) {
+        var w = Math.round(en.contentRect.width);
+        if (larguras[en.target.id] === w) return; larguras[en.target.id] = w;
+        if (en.target === alvoLinha) desenharLinha(); else desenharPontos();
+      });
+    });
+    obs.observe(alvoLinha); obs.observe(alvoPontos);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+﻿posicao,modalidade,mes,taxa_ao_mes,taxa_ao_ano,media_12_meses_ao_ano,vezes_consignado_inss
+1,Cartão de crédito rotativo,2026-10,15.19,445.99,441.21,19.1
+2,Cartão de crédito parcelado,2026-10,9.42,194.68,192.06,8.4
+3,Cheque especial,2026-10,7.42,136.14,139.08,5.8
+4,Crédito pessoal não consignado,2026-10,6.54,113.76,114.54,4.9
+5,Consignado trabalhador do setor privado,2026-10,3.72,54.93,55.93,2.4
+6,Financiamento de veículos,2026-10,1.97,26.32,26.66,1.1
+7,Consignado servidor público,2026-10,1.77,23.37,23.8,1.0
+8,Consignado aposentado e pensionista INSS,2026-10,1.76,23.31,23.91,1.0

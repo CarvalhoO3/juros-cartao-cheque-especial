@@ -1,0 +1,10 @@
+﻿ordem,modalidade,serie_sgs_ao_mes,serie_sgs_ao_ano,primeiro_mes,ultimo_mes,meses,meses_sem_valor,instituicoes_na_janela
+1,Cartão de crédito rotativo,25477,22022,2011-03,2026-10,188,0,62
+2,Cartão de crédito parcelado,25478,22023,2011-03,2026-10,188,0,63
+3,Cheque especial,25463,20741,2011-03,2026-10,188,0,31
+4,Crédito pessoal não consignado,25464,20742,2011-03,2026-10,188,0,80
+5,Consignado trabalhador do setor privado,25466,20744,2011-03,2026-10,188,0,52
+6,Financiamento de veículos,25471,20749,2011-03,2026-10,188,0,40
+7,Consignado servidor público,25467,20745,2011-03,2026-10,188,0,44
+8,Consignado aposentado e pensionista INSS,25468,20746,2011-03,2026-10,188,0,38
+9,Total pessoa física (recursos livres),25462,20740,2011-03,2026-10,188,0,0

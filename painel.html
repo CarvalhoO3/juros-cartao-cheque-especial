@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quanto custa dever no cartão e no cheque especial | Luan Carvalho</title>
+<meta name="description" content="Painel com as taxas médias de juros para pessoa física do Banco Central, mar/2011 a out/2026: ranking por modalidade, simulador de dívida, efeito dos tetos da lei e diferença entre instituições.">
+<meta name="theme-color" content="#ECEEE9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
+   cobalto para ação e marca-texto amarelo só no dado que importa.
+   Detalhe próprio deste painel: a régua do topo e a barra-fantasma do simulador,
+   que mostra quanto a dívida do cartão seria sem o teto da lei. */
+:root {
+  --papel: #ECEEE9;
+  --papel-2: #E1E5DE;
+  --folha: #F7F8F5;
+  --tinta: #18202D;
+  --grafite: #475163;
+  --linha: rgba(24, 32, 45, 0.16);
+  --linha-forte: rgba(24, 32, 45, 0.32);
+  --cobalto: #2B45D8;
+  --cobalto-escuro: #1F34AE;
+  --cobalto-claro: #C9D0F5;
+  --marca-texto: #F2C230;
+  --contexto: #7D8696;
+
+  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --pequeno: 0.875rem;
+  --mini: 0.8125rem;
+  --titulo: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --display: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
+  --numero: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+
+  --margem: clamp(1rem, 0.5rem + 2.6vw, 3rem);
+  --largura: 78rem;
+  --espaco-secao: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+  --raio: 6px;
+
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rapido: 180ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--fonte); font-size: var(--texto); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+/* números tabulares só onde os valores se alinham em coluna (nesta fonte a vírgula e o ponto ficam largos) */
+td.num { font-variant-numeric: tabular-nums; }
+::selection { background: var(--marca-texto); color: var(--tinta); }
+a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
+.pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
+.pular:focus { top: 1rem; color: var(--papel); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Cabeçalho */
+.cabecalho {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.4rem var(--margem);
+  background: color-mix(in srgb, var(--papel) 86%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+.marca { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; color: var(--tinta); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.marca:hover { color: var(--tinta); }
+.marca small { font-size: 1em; font-weight: 500; color: var(--grafite); }
+.cabecalho nav ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.cabecalho nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.65rem; color: var(--tinta); text-decoration: none; font-size: var(--pequeno); font-weight: 550; }
+.cabecalho nav a:hover { color: var(--cobalto); text-decoration: underline; }
+.nav-secao { display: none; }
+@media (min-width: 60rem) { .nav-secao { display: list-item; } }
+@media (max-width: 24rem) { .marca small { display: none; } }
+
+.miolo { max-width: var(--largura); margin: 0 auto; padding: 0 var(--margem); }
+
+/* Topo */
+.topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
+.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 18ch; margin-bottom: 1.1rem; }
+.lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 54ch; }
+.grifo {
+  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.aviso { font-size: var(--mini); color: var(--grafite); max-width: 70ch; margin: 0; }
+
+/* Assinatura: a régua das taxas */
+.regua { margin: 2.25rem 0 0; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
+.regua h2 { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; margin-bottom: 1.25rem; }
+.regua ol { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.regua li { display: grid; gap: 0.35rem; }
+.regua-rotulo { display: flex; justify-content: space-between; gap: 1rem; font-size: var(--pequeno); color: var(--grafite); }
+.regua-rotulo b { font-size: 1.25rem; color: var(--tinta); letter-spacing: -0.02em; white-space: nowrap; }
+.regua-trilho { height: 1.5rem; background: var(--papel-2); border-radius: 0 4px 4px 0; }
+.regua-cheia { display: block; height: 100%; border-radius: 0 4px 4px 0; transform-origin: left; animation: crescer 900ms var(--saida) both; }
+.regua-cheia.forte { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.regua-cheia.media { background: var(--cobalto); animation-delay: 120ms; }
+.regua-cheia.fraca { background: var(--tinta); animation-delay: 240ms; }
+@keyframes crescer { from { transform: scaleX(0); } to { transform: none; } }
+.regua-nota { margin: 1.1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--linha); font-size: var(--pequeno); color: var(--grafite); max-width: none; }
+.regua-nota strong { color: var(--tinta); }
+
+/* Indicadores */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
+.indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
+.ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
+.ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 30ch; }
+
+/* Seções: pergunta e resposta à esquerda, a prova à direita */
+.secao { display: grid; gap: 1.25rem 2.5rem; padding-top: var(--espaco-secao); }
+.secao-cabeca .num { display: block; font-size: var(--pequeno); font-weight: 700; color: var(--cobalto); margin-bottom: 0.5rem; }
+.secao-cabeca h2 { font-size: var(--titulo); margin-bottom: 0.9rem; }
+.resposta { font-size: 1.0625rem; line-height: 1.5; max-width: 38ch; }
+.secao-cabeca .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 40ch; }
+@media (min-width: 62rem) {
+  .secao { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .secao-cabeca { position: sticky; top: 5rem; align-self: start; }
+}
+
+.painel { background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(1rem, 0.75rem + 1vw, 1.5rem); min-width: 0; }
+.painel-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1rem; }
+.painel-titulo { margin: 0 0 0.75rem; font-size: var(--pequeno); font-weight: 650; max-width: none; }
+.painel-titulo span { display: block; font-weight: 450; color: var(--grafite); }
+
+/* Controles */
+.alternar { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.alternar legend { float: left; width: 100%; margin-bottom: 0.35rem; padding: 0; font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+.chip {
+  min-height: 44px; padding: 0 0.8rem; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--tinta) 40%, transparent); background: transparent; color: var(--tinta);
+  font: inherit; font-size: var(--mini); font-weight: 600; cursor: pointer;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida), border-color var(--rapido);
+}
+.chip:hover { border-color: var(--tinta); }
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.opcao { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; font-size: var(--pequeno); color: var(--tinta); cursor: pointer; }
+.opcao input { width: 1.15rem; height: 1.15rem; accent-color: var(--cobalto); margin: 0; }
+
+/* Simulador */
+.sim-controles { display: grid; gap: 1rem 1.5rem; margin-bottom: 1.25rem; }
+@media (min-width: 44rem) { .sim-controles { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; } }
+.campo { display: grid; gap: 0.35rem; min-width: 0; }
+.campo label, .campo .rotulo { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+.campo-reais { position: relative; }
+.campo-reais span { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); font-weight: 650; color: var(--grafite); pointer-events: none; }
+input[type="number"] {
+  min-height: 48px; width: 100%; padding: 0 0.85rem 0 2.6rem;
+  font: inherit; font-size: 1.125rem; font-weight: 650; color: var(--tinta);
+  background: var(--papel); border: 1.5px solid var(--linha-forte); border-radius: var(--raio);
+  transition: border-color var(--rapido);
+}
+input[type="number"]:hover { border-color: var(--tinta); }
+input[aria-invalid="true"] { border-color: #A3271F; }
+.erro { min-height: 1.2em; margin: 0; font-size: var(--mini); color: #A3271F; font-weight: 600; }
+.meses-linha { display: flex; align-items: center; gap: 0.9rem; min-height: 48px; }
+input[type="range"] { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--cobalto); cursor: pointer; }
+output.meses { min-width: 5.5rem; font-size: 1.125rem; font-weight: 700; text-align: right; }
+.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.5rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.cartoes li { padding: 0.85rem 0.95rem; background: var(--papel); border-radius: 4px; }
+.cartoes li.destaque { background: var(--tinta); color: var(--papel); }
+.cartoes li.destaque .c-rotulo, .cartoes li.destaque .c-extra { color: #C8CED8; }
+.c-rotulo { display: block; font-size: var(--mini); color: var(--grafite); line-height: 1.3; }
+.c-valor { display: block; font-size: 1.625rem; font-weight: 750; letter-spacing: -0.03em; line-height: 1.2; margin: 0.25rem 0 0.15rem; }
+.c-extra { display: block; font-size: 0.75rem; color: var(--grafite); line-height: 1.4; }
+.resumo-sim { font-size: var(--pequeno); margin: 0 0 1rem; max-width: none; }
+
+/* Barras horizontais em HTML */
+.barras { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.barra {
+  display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; gap: 0.15rem 0.75rem; align-items: center;
+  width: 100%; padding: 0.4rem 0.5rem; border: 0; border-radius: 4px; background: transparent;
+  font: inherit; color: inherit; text-align: left; transition: background-color var(--rapido);
+}
+.barra:hover, .barra:focus-visible { background: var(--papel-2); }
+.barra-nome { grid-column: 1 / -1; font-size: var(--mini); line-height: 1.3; }
+.barra-trilho { position: relative; height: 0.95rem; }
+.barra-cheia, .barra-fantasma { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 0 3px 3px 0; transform-origin: left; transition: transform 520ms var(--saida), background-color var(--rapido); }
+.barra-cheia { background: var(--cobalto); }
+.barra-cheia.contexto { background: var(--contexto); }
+.barra-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.barra-fantasma { background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(24, 32, 45, 0.28) 5px 7px); box-shadow: inset 0 0 0 1px var(--linha-forte); }
+.barra-ref { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 0; border-left: 2px dashed var(--tinta); }
+.barra-valor { font-size: var(--pequeno); font-weight: 700; text-align: right; white-space: nowrap; }
+@media (min-width: 40rem) {
+  .barras.largas .barra { grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr) 5.5rem; }
+  .barras.largas .barra-nome { grid-column: auto; text-align: right; }
+}
+.legenda { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 1rem 0 0; font-size: var(--mini); color: var(--grafite); }
+.legenda span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legenda i { display: inline-block; width: 0.9rem; height: 0.7rem; border-radius: 2px; }
+.legenda i.tracejado { width: 0; height: 1rem; border-left: 2px dashed var(--tinta); border-radius: 0; }
+.legenda i.linha-c { height: 3px; background: var(--cobalto); }
+.legenda i.linha-g { height: 2px; background: var(--contexto); }
+.legenda i.fantasma { background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(24, 32, 45, 0.4) 3px 5px); box-shadow: inset 0 0 0 1px var(--linha-forte); }
+.legenda i.ponto { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--cobalto); opacity: 0.6; }
+.legenda i.faixa { background: var(--cobalto-claro); }
+.legenda i.mediana { width: 4px; height: 0.9rem; background: var(--marca-texto); box-shadow: 0 0 0 1px var(--tinta); }
+.nota-grafico { margin: 0.9rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
+
+/* Gráficos em SVG (linha e pontos) */
+.grafico { position: relative; width: 100%; }
+.grafico svg { display: block; width: 100%; height: auto; overflow: visible; }
+.grafico svg:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 4px; }
+.eixo-texto { font-size: 11px; fill: var(--grafite); font-family: var(--fonte); }
+.marco-texto { font-size: 11px; fill: var(--tinta); font-weight: 650; font-family: var(--fonte); }
+.rotulo-fim { font-size: 12px; font-weight: 750; fill: var(--tinta); font-family: var(--fonte); }
+.tetos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0.5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+.tetos li { padding: 0.9rem 1rem; background: var(--papel); border-radius: 4px; }
+.tetos b { display: block; font-size: var(--pequeno); }
+.tetos .c-valor { font-size: 1.375rem; }
+.linha-pontos { display: grid; gap: 0.1rem; padding: 0.45rem 0.5rem; border-radius: 4px; }
+.linha-pontos:hover, .linha-pontos:focus-visible { background: var(--papel-2); }
+.linha-pontos .lp-nome { display: flex; justify-content: space-between; gap: 0.75rem; font-size: var(--mini); line-height: 1.3; }
+.linha-pontos .lp-nome em { font-style: normal; color: var(--grafite); white-space: nowrap; }
+
+/* Dica flutuante */
+.dica {
+  position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  opacity: 0; transition: opacity 120ms;
+}
+.dica.visivel { opacity: 1; }
+.dica b { display: block; font-size: var(--pequeno); margin-bottom: 0.15rem; }
+
+/* Tabelas: cabeçalho fixo, números à direita, rolagem própria */
+.tabela-rolagem { overflow: auto; max-height: 30rem; border: 1px solid var(--linha); border-radius: 4px; background: var(--folha); }
+table { width: 100%; border-collapse: collapse; font-size: var(--mini); }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--papel-2); text-align: left; font-weight: 650; color: var(--grafite); line-height: 1.25; padding: 0; border-bottom: 1px solid var(--linha-forte); }
+th button { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-height: 44px; padding: 0.35rem 0.55rem; text-align: inherit; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+th button:hover, th[aria-sort] button { color: var(--tinta); }
+th .seta { display: inline-block; width: 0.8em; font-size: 0.8em; }
+th.num, td.num { text-align: right; }
+th.num button { justify-content: flex-end; }
+td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+tbody tr:hover { background: var(--papel); }
+td.nome { min-width: 10rem; }
+details.ver-tabela { margin-top: 1.25rem; border-top: 1px solid var(--linha); }
+details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--cobalto); cursor: pointer; }
+details.ver-tabela summary:hover { text-decoration: underline; }
+
+/* Imagens de reserva: aparecem só sem JavaScript */
+.reserva-img { display: block; width: 100%; height: auto; border-radius: 4px; outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; }
+.com-js .reserva-img { display: none; }
+
+/* O que fazer */
+.passos { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: passo; }
+.passos li { display: grid; grid-template-columns: 2.5rem 1fr; gap: 0.25rem 1rem; padding: 1.1rem 0; border-top: 1px solid var(--linha); counter-increment: passo; }
+.passos li:last-child { border-bottom: 1px solid var(--linha); }
+.passos li::before { content: counter(passo); grid-row: span 2; font-size: 1.75rem; font-weight: 750; color: var(--cobalto); line-height: 1; }
+.passos b { font-size: 1.0625rem; }
+.passos span { color: var(--grafite); font-size: var(--pequeno); max-width: 62ch; }
+
+/* Como foi feito */
+.feito { display: grid; margin: 0; }
+.feito > div { display: grid; gap: 0.2rem 2rem; padding: 1rem 0; border-top: 1px solid var(--linha); }
+.feito > div:last-child { border-bottom: 1px solid var(--linha); }
+.feito dt { font-weight: 700; }
+.feito dd { margin: 0; color: var(--grafite); min-width: 0; }
+@media (min-width: 40rem) { .feito > div { grid-template-columns: 9rem minmax(0, 1fr); } }
+pre { margin: 0.75rem 0 0; padding: 1rem; overflow-x: auto; background: var(--tinta); color: #E6E9EF; border-radius: 4px; font-size: 0.78rem; line-height: 1.5; }
+pre:focus-visible { outline-offset: 2px; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.15rem;
+  border: 1.5px solid var(--tinta); border-radius: 999px; color: var(--tinta); background: transparent;
+  font-weight: 600; font-size: var(--pequeno); text-decoration: none;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida);
+}
+.botao:hover { background: var(--tinta); color: var(--papel); text-decoration: none; }
+.botao:active { transform: scale(0.97); }
+.botao-principal { background: var(--cobalto); border-color: var(--cobalto); color: #fff; }
+.botao-principal:hover { background: var(--cobalto-escuro); border-color: var(--cobalto-escuro); color: #fff; }
+
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: var(--espaco-secao); padding: 1.5rem 0 2rem; border-top: 1px solid var(--linha); color: var(--grafite); font-size: var(--mini); }
+.rodape p { margin: 0; max-width: 70ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+@media print {
+  .cabecalho, .alternar, .sim-controles, .acoes { display: none; }
+  .tabela-rolagem { max-height: none; overflow: visible; }
+}
+</style>
+<noscript><style>.so-com-js { display: none !important; }</style></noscript>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="cabecalho">
+  <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <span>Luan Carvalho <small>· portfólio</small></span>
+  </a>
+  <nav aria-label="Seções do painel">
+    <ul>
+      <li class="nav-secao"><a href="#ranking">Ranking</a></li>
+      <li class="nav-secao"><a href="#simulador">Simulador</a></li>
+      <li class="nav-secao"><a href="#tetos">Tetos</a></li>
+      <li class="nav-secao"><a href="#instituicoes">Instituições</a></li>
+      <li class="nav-secao"><a href="#como-foi-feito">Como foi feito</a></li>
+      <li><a href="https://github.com/CarvalhoO3/juros-cartao-cheque-especial">Código</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="conteudo" class="miolo">
+  <section class="topo" aria-labelledby="titulo">
+    <p class="sobrelinha">Análise de dados · Banco Central do Brasil · mar/2011 a out/2026</p>
+    <h1 id="titulo">Quanto custa dever no cartão e no cheque especial</h1>
+    <p class="lide">Em out/2026, o rotativo do cartão cobrou em média <span class="grifo">446,0% ao ano</span>, 19,1 vezes a taxa do consignado do INSS. Juntei as taxas médias de mar/2011 a out/2026 para ver quanto isso pesa numa dívida e o que mudou com os tetos da lei.</p>
+    <p class="aviso">Análise de dados históricos do Banco Central. Não é recomendação de investimento, de banco ou de produto financeiro.</p>
+
+    <div class="regua" role="group" aria-labelledby="regua-titulo">
+      <h2 id="regua-titulo">Taxa média ao ano em out/2026, na mesma escala</h2>
+      <ol>
+        <li><span class="regua-rotulo"><span>Cartão de crédito rotativo</span><b>446,0%</b></span><span class="regua-trilho" aria-hidden="true"><span class="regua-cheia forte" style="width: 100%"></span></span></li>
+        <li><span class="regua-rotulo"><span>Cheque especial</span><b>136,1%</b></span><span class="regua-trilho" aria-hidden="true"><span class="regua-cheia media" style="width: 30.53%"></span></span></li>
+        <li><span class="regua-rotulo"><span>Consignado do INSS, a mais barata</span><b>23,3%</b></span><span class="regua-trilho" aria-hidden="true"><span class="regua-cheia fraca" style="width: 5.23%"></span></span></li>
+      </ol>
+      <p class="regua-nota">Ao mês, o rotativo custou <strong>15,19%</strong> e o cheque especial <strong>7,42%</strong> do valor devido. Juros sobre juros fazem a taxa ao ano ficar muito maior que 12 vezes a taxa ao mês.</p>
+    </div>
+
+    <ul class="indicadores" aria-label="Indicadores principais">
+      <li><span class="ind-rotulo">Pico do rotativo na série</span><span class="ind-valor">497,7<small>% ao ano</small></span><span class="ind-contexto">Mês mais caro da série (mar/2011 a out/2026): dez/2016. Em out/2026, 446,0%.</span></li>
+      <li><span class="ind-rotulo">R$ 1.000 em 12 meses no rotativo</span><span class="ind-valor">R$ 5.457</span><span class="ind-contexto">Conta de ilustração. Com o teto da lei, a dívida para em até R$ 2.000.</span></li>
+      <li><span class="ind-rotulo">Rotativo antes e depois do teto</span><span class="ind-valor">+0,7<small>%</small></span><span class="ind-contexto">De 438,0% ao ano em 2023 para 441,2% nos últimos 12 meses. O teto limita o total cobrado, não a taxa.</span></li>
+      <li><span class="ind-rotulo">Cheque especial, 2019 contra 2021</span><span class="ind-valor">-52,5<small>%</small></span><span class="ind-contexto">De 264,0% para 125,5% ao ano, depois do teto de 8% ao mês na taxa.</span></li>
+      <li><span class="ind-rotulo">As 10% mais caras no rotativo</span><span class="ind-valor">885,1<small>% ou mais</small></span><span class="ind-contexto">As 10% mais baratas cobravam até 125,0%. São 62 instituições (16/11/2026 a 23/11/2026).</span></li>
+    </ul>
+  </section>
+
+  <section class="secao" id="ranking" aria-labelledby="s1">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 1</span>
+      <h2 id="s1">Que crédito cobra mais juros?</h2>
+      <p class="resposta">O <strong>rotativo do cartão</strong>, com 446,0% ao ano em out/2026. Depois vêm o cartão de crédito parcelado (194,7%), o cheque especial (136,1%) e o crédito pessoal não consignado (113,8%).</p>
+      <p class="apoio">A mais barata da lista é o consignado para aposentado e pensionista do INSS, com 23,3% ao ano. Passe o mouse ou toque numa barra para ver a média de 12 meses.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="medida-rank">
+          <legend>Mostrar a taxa</legend>
+          <button type="button" class="chip" data-valor="aa" aria-pressed="true">Ao ano</button>
+          <button type="button" class="chip" data-valor="am" aria-pressed="false">Ao mês</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="rank-titulo" aria-live="polite"></p>
+      <ul class="barras largas" id="graf-rank" aria-describedby="rank-titulo"></ul>
+      <div class="legenda so-com-js"><span><i style="background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta)"></i>rotativo do cartão</span><span><i style="background: var(--cobalto)"></i>cartão parcelado e cheque especial</span><span><i style="background: var(--contexto)"></i>demais modalidades</span></div>
+      <img class="reserva-img" src="graficos/ranking_taxas.png" alt="Ranking das taxas médias de juros ao ano por modalidade, com o rotativo do cartão no topo" loading="lazy">
+      <details class="ver-tabela so-com-js">
+        <summary>Ver o ranking em tabela</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela do ranking, com rolagem">
+          <table id="tab-rank">
+            <caption class="so-leitor">Taxa média por modalidade em out/2026. Use os botões do cabeçalho para ordenar.</caption>
+            <thead><tr>
+              <th scope="col" data-campo="nome" data-tipo="texto"><button type="button">Modalidade<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="am"><button type="button">% ao mês<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="aa"><button type="button">% ao ano<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="media12"><button type="button">Média de 12 meses (% ao ano)<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="vezes"><button type="button">Vezes o consignado INSS<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="simulador" aria-labelledby="s2">
+    <div class="secao-cabeca">
+      <span class="num">Ferramenta</span>
+      <h2 id="s2">Quanto vira uma dívida parada?</h2>
+      <p class="resposta">R$ 1.000 parados 12 meses viram <strong>R$ 5.457</strong> na taxa média do rotativo e R$ 1.233 no consignado do INSS. Com o teto da lei, a dívida do cartão para em R$ 2.000.</p>
+      <p class="apoio">Mude o valor, os meses e o teto. A parte listrada mostra quanto a dívida do cartão seria sem o teto, só para dar a medida da taxa.</p>
+    </div>
+    <div class="painel">
+      <div class="so-com-js">
+        <div class="sim-controles">
+          <div class="campo">
+            <label for="sim-valor">Valor devido</label>
+            <div class="campo-reais"><span aria-hidden="true">R$</span><input type="number" id="sim-valor" value="1000" min="1" max="1000000" step="50" inputmode="decimal" aria-describedby="sim-erro"></div>
+            <p class="erro" id="sim-erro" aria-live="polite"></p>
+          </div>
+          <div class="campo">
+            <label for="sim-meses">Meses sem pagar</label>
+            <div class="meses-linha"><input type="range" id="sim-meses" min="1" max="24" value="12" step="1"><output class="meses" id="sim-meses-saida" for="sim-meses">12 meses</output></div>
+            <label class="opcao"><input type="checkbox" id="sim-teto" checked> Aplicar o teto da lei no cartão</label>
+          </div>
+        </div>
+        <ul class="cartoes" id="sim-cartoes" aria-label="Resultado da simulação"></ul>
+        <p class="resumo-sim" id="sim-resumo" aria-live="polite"></p>
+        <ul class="barras largas" id="graf-sim" aria-label="Valor da dívida em cada modalidade"></ul>
+        <div class="legenda" id="sim-legenda"></div>
+        <p class="nota-grafico">Juros compostos pela taxa média ao mês de out/2026, fixa no período, sem pagamento, IOF, multa ou tarifas. Teto da Lei 14.690/2023: juros e encargos do rotativo e do parcelamento da fatura somados não passam do valor original da dívida. Na vida real o rotativo só dura até a fatura seguinte. Cada contrato tem taxa e prazo próprios.</p>
+      </div>
+      <img class="reserva-img" src="graficos/divida_1000_12_meses.png" alt="Quanto viram R$ 1.000 em 12 meses em cada modalidade, com e sem o teto da lei no cartão" loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="tetos" aria-labelledby="s3">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 2</span>
+      <h2 id="s3">O teto de juros baixou a taxa?</h2>
+      <p class="resposta">No rotativo, quase nada: 438,0% ao ano em 2023, 430,1% em 2024 e 441,2% nos últimos 12 meses. No cheque especial, onde o teto é na taxa, a média foi de 264,0% em 2019 para 125,5% em 2021.</p>
+      <p class="apoio">Os dois tetos funcionam de jeitos diferentes: o do cheque especial limita a taxa (8% ao mês desde 2020) e o do cartão limita o total cobrado (100% da dívida desde 2024). Comparar antes e depois mostra o que mudou, mas não prova a causa: a Selic também mudou.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="serie-linha">
+          <legend>Destacar</legend>
+          <button type="button" class="chip" data-valor="rotativo" aria-pressed="true">Rotativo</button>
+          <button type="button" class="chip" data-valor="cheque" aria-pressed="false">Cheque especial</button>
+          <button type="button" class="chip" data-valor="parcelado" aria-pressed="false">Cartão parcelado</button>
+          <button type="button" class="chip" data-valor="pf_total" aria-pressed="false">Total pessoa física</button>
+        </fieldset>
+        <fieldset class="alternar" id="periodo-linha">
+          <legend>Período</legend>
+          <button type="button" class="chip" data-valor="2011-03" aria-pressed="true">Desde 2011</button>
+          <button type="button" class="chip" data-valor="2019-01" aria-pressed="false">Desde 2019</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="linha-titulo" aria-live="polite"></p>
+      <div class="grafico so-com-js" id="graf-linha"></div>
+      <p class="so-leitor" id="linha-leitor" aria-live="polite"></p>
+      <div class="legenda so-com-js"><span><i class="linha-c"></i>modalidade destacada</span><span><i class="linha-g"></i>as outras três</span><span><i class="tracejado"></i>início de cada teto</span></div>
+      <img class="reserva-img" src="graficos/cartao_cheque_mensal.png" alt="Taxa média ao ano do rotativo, do parcelado e do cheque especial mês a mês desde 2016, com o início de cada teto marcado" loading="lazy">
+      <ul class="tetos" aria-label="Antes e depois de cada teto">
+        <li><b>Cheque especial, teto na taxa</b><span class="c-valor">-52,5%</span><span class="c-extra">264,0% ao ano em 2019, 125,5% em 2021. A taxa média mensal não passou de 7,80% desde jun/2020.</span></li>
+        <li><b>Rotativo, teto no total cobrado</b><span class="c-valor">-1,8%</span><span class="c-extra">438,0% ao ano em 2023, 430,1% em 2024. Nos últimos 12 meses, +0,7% contra 2023. Num teste de permutação com os meses de 2023 contra os de jan/2024 a out/2026, uma diferença desse tamanho aparece por acaso com chance 0,52.</span></li>
+      </ul>
+      <details class="ver-tabela so-com-js">
+        <summary>Ver a média de cada ano em tabela</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela da média anual, com rolagem">
+          <table id="tab-ano">
+            <caption class="so-leitor">Média simples das taxas mensais de cada ano, em % ao ano. Use os botões do cabeçalho para ordenar.</caption>
+            <thead><tr>
+              <th scope="col" class="num" data-campo="ano"><button type="button">Ano<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="rotativo"><button type="button">Rotativo<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="parcelado"><button type="button">Parcelado<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="cheque"><button type="button">Cheque especial<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="instituicoes" aria-labelledby="s4">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 3</span>
+      <h2 id="s4">A taxa muda de uma instituição para outra?</h2>
+      <p class="resposta">Muito. No rotativo, entre 62 instituições, as 10% mais baratas cobravam até <strong>125,0%</strong> ao ano e as 10% mais caras <strong>885,1%</strong> ou mais.</p>
+      <p class="apoio">No consignado do INSS a faixa é estreita: 20,6% a 25,1%. Cada ponto é uma instituição, sem nome: o objetivo é medir a diferença, não indicar banco. Janela de 16/11/2026 a 23/11/2026, só taxas prefixadas.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="ordem-pontos">
+          <legend>Ordenar</legend>
+          <button type="button" class="chip" data-valor="mediana" aria-pressed="true">Pela mediana</button>
+          <button type="button" class="chip" data-valor="razao" aria-pressed="false">Pela distância entre as pontas</button>
+        </fieldset>
+        <fieldset class="alternar" id="zoom-pontos">
+          <legend>Escala</legend>
+          <button type="button" class="chip" data-valor="1400" aria-pressed="true">Até 1.400%</button>
+          <button type="button" class="chip" data-valor="200" aria-pressed="false">Até 200%</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="pontos-titulo" aria-live="polite"></p>
+      <div class="grafico so-com-js" id="graf-pontos"></div>
+      <div class="legenda so-com-js"><span><i class="ponto"></i>uma instituição</span><span><i class="faixa"></i>metade do meio (P25 a P75)</span><span><i class="mediana"></i>mediana</span></div>
+      <img class="reserva-img" src="graficos/diferenca_entre_bancos.png" alt="Faixa de taxas ao ano entre instituições em cada modalidade, das 10% mais baratas às 10% mais caras" loading="lazy">
+      <details class="ver-tabela so-com-js">
+        <summary>Ver os percentis em tabela</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela dos percentis entre instituições, com rolagem">
+          <table id="tab-ban">
+            <caption class="so-leitor">Taxa ao ano entre instituições, por modalidade. Use os botões do cabeçalho para ordenar.</caption>
+            <thead><tr>
+              <th scope="col" data-campo="nome" data-tipo="texto"><button type="button">Modalidade<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="n"><button type="button">Instituições<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="p10"><button type="button">P10<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="mediana"><button type="button">Mediana<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="p90"><button type="button">P90<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="razao"><button type="button">P90 sobre P10<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="o-que-fazer" aria-labelledby="s5">
+    <div class="secao-cabeca">
+      <span class="num">Na prática</span>
+      <h2 id="s5">O que dá para fazer com isso</h2>
+      <p class="apoio">Para quem organiza o orçamento da casa ou atende pessoas com dívida (RH, educação financeira, cooperativa, ONG). São leituras de médias de mercado, não indicação de banco ou produto.</p>
+    </div>
+    <ol class="passos">
+      <li><b>Tratar rotativo e cheque especial como emergência de poucos dias.</b><span>Na taxa média, cada mês no rotativo custa 15,19% e no cheque especial 7,42% do valor devido.</span></li>
+      <li><b>Comparar a taxa antes de aceitar uma troca de dívida.</b><span>Na ilustração de R$ 1.000 por 12 meses, sair do cheque especial para o crédito pessoal não consignado na taxa média reduz os juros em R$ 222; para o consignado do INSS, em R$ 1.128. Vale olhar o custo efetivo total do contrato, que inclui tarifas e IOF.</span></li>
+      <li><b>Pesquisar mais de uma instituição.</b><span>Na mesma modalidade a taxa muda muito: no rotativo, as 10% mais baratas cobravam até 125,0% ao ano e as 10% mais caras 885,1% ou mais.</span></li>
+    </ol>
+  </section>
+
+  <section class="secao" id="como-foi-feito" aria-labelledby="s6">
+    <div class="secao-cabeca">
+      <span class="num">Método</span>
+      <h2 id="s6">Como foi feito</h2>
+      <p class="apoio">Os números desta página saem dos arquivos em resultados/, gerados por consultas SQL que o analise.py roda num banco SQLite.</p>
+    </div>
+    <div>
+      <dl class="feito">
+        <div><dt>Fonte</dt><dd>Banco Central do Brasil: <a href="https://www3.bcb.gov.br/sgspub/">SGS</a> (18 séries de taxa média de juros para pessoa física, ao mês e ao ano) e <a href="https://dadosabertos.bcb.gov.br/dataset/taxas-de-juros-de-operacoes-de-credito">taxas de juros por instituição financeira</a> (API Olinda).</dd></div>
+        <div><dt>Licença</dt><dd>Open Data Commons Open Database License (ODbL), indicada na página de cada conjunto no <a href="https://dadosabertos.bcb.gov.br/dataset/22022-taxa-media-de-juros-das-operacoes-de-credito-com-recursos-livres---pessoas-fisicas---cartao-d">Portal de Dados Abertos do BCB</a>.</dd></div>
+        <div><dt>Período</dt><dd>mar/2011 a out/2026, 188 meses por série. Base por instituição: janela de 16/11/2026 a 23/11/2026, 410 linhas de instituição e modalidade.</dd></div>
+        <div><dt>Conferência</dt><dd>Nenhum mês faltando, repetido, vazio ou negativo. A taxa ao ano bate com a taxa ao mês capitalizada por 12 meses (diferença máxima de 0,28 ponto percentual, arredondamento do BCB).</dd></div>
+        <div><dt>SQL</dt><dd>9 consultas comentadas, com CTE e funções de janela. Os percentis entre instituições saem assim, porque o SQLite não tem PERCENTILE_CONT:
+<pre tabindex="0"><code>WITH ord AS (
+    SELECT id, taxa_aa,
+           ROW_NUMBER() OVER (PARTITION BY id ORDER BY taxa_aa) AS pos,
+           COUNT(*)     OVER (PARTITION BY id)                  AS n
+    FROM taxas_if
+)
+SELECT id, n,
+    MAX(CASE WHEN pos = MAX(1, CAST(CEIL(0.10 * n) AS INT)) THEN taxa_aa END) AS p10,
+    MAX(CASE WHEN pos = MAX(1, CAST(CEIL(0.50 * n) AS INT)) THEN taxa_aa END) AS mediana,
+    MAX(CASE WHEN pos = MAX(1, CAST(CEIL(0.90 * n) AS INT)) THEN taxa_aa END) AS p90
+FROM ord
+GROUP BY id;</code></pre></dd></div>
+        <div><dt>Cuidados</dt><dd>Taxa média é média de mercado; a de cada pessoa depende do banco, do prazo e do histórico. A dívida parada é ilustração. A base por instituição dá o mesmo peso a cada instituição, sem considerar o volume emprestado, e tem taxas quase zero (promoções, poucos contratos), por isso a comparação usa P10 e P90.</dd></div>
+      </dl>
+      <div class="acoes">
+        <a class="botao botao-principal" href="https://github.com/CarvalhoO3/juros-cartao-cheque-especial">Ver o código no GitHub</a>
+        <a class="botao" href="https://carvalhoo3.github.io/">Voltar ao portfólio</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>Fonte: Banco Central do Brasil (SGS e taxas de juros por instituição), licença ODbL. Análise de dados históricos; não é recomendação de investimento, de banco ou de produto financeiro.</p>
+    <p>Luan Carvalho · SQL (SQLite) · Python (pandas, matplotlib)</p>
+  </footer>
+</main>
+
+<div class="dica" id="dica" aria-hidden="true"></div>
+
+<script id="dados" type="application/json">{"mes_referencia": "out/2026", "ranking": [{"id": "rotativo", "nome": "Cartão de crédito rotativo", "curto": "Cartão rotativo", "am": 15.19, "aa": 445.99, "media12": 441.21, "vezes": 19.1}, {"id": "parcelado", "nome": "Cartão de crédito parcelado", "curto": "Cartão parcelado", "am": 9.42, "aa": 194.68, "media12": 192.06, "vezes": 8.4}, {"id": "cheque", "nome": "Cheque especial", "curto": "Cheque especial", "am": 7.42, "aa": 136.14, "media12": 139.08, "vezes": 5.8}, {"id": "nao_consignado", "nome": "Crédito pessoal não consignado", "curto": "Pessoal não consignado", "am": 6.54, "aa": 113.76, "media12": 114.54, "vezes": 4.9}, {"id": "consig_privado", "nome": "Consignado trabalhador do setor privado", "curto": "Consignado privado", "am": 3.72, "aa": 54.93, "media12": 55.93, "vezes": 2.4}, {"id": "veiculos", "nome": "Financiamento de veículos", "curto": "Veículos", "am": 1.97, "aa": 26.32, "media12": 26.66, "vezes": 1.1}, {"id": "consig_publico", "nome": "Consignado servidor público", "curto": "Consignado público", "am": 1.77, "aa": 23.37, "media12": 23.8, "vezes": 1.0}, {"id": "consig_inss", "nome": "Consignado aposentado e pensionista INSS", "curto": "Consignado INSS", "am": 1.76, "aa": 23.31, "media12": 23.91, "vezes": 1.0}], "simulador": [{"id": "rotativo", "nome": "Cartão de crédito rotativo", "frase": "cartão de crédito rotativo", "am": 15.19, "teto": true}, {"id": "parcelado", "nome": "Cartão de crédito parcelado", "frase": "cartão de crédito parcelado", "am": 9.42, "teto": true}, {"id": "cheque", "nome": "Cheque especial", "frase": "cheque especial", "am": 7.42, "teto": false}, {"id": "nao_consignado", "nome": "Crédito pessoal não consignado", "frase": "crédito pessoal não consignado", "am": 6.54, "teto": false}, {"id": "consig_privado", "nome": "Consignado trabalhador do setor privado", "frase": "consignado para trabalhador do setor privado", "am": 3.72, "teto": false}, {"id": "veiculos", "nome": "Financiamento de veículos", "frase": "financiamento de veículos", "am": 1.97, "teto": false}, {"id": "consig_publico", "nome": "Consignado servidor público", "frase": "consignado para servidor público", "am": 1.77, "teto": false}, {"id": "consig_inss", "nome": "Consignado aposentado e pensionista INSS", "frase": "consignado para aposentado e pensionista do INSS", "am": 1.76, "teto": false}], "mensal": {"rotativo": {"meses": ["2011-03", "2011-04", "2011-05", "2011-06", "2011-07", "2011-08", "2011-09", "2011-10", "2011-11", "2011-12", "2012-01", "2012-02", "2012-03", "2012-04", "2012-05", "2012-06", "2012-07", "2012-08", "2012-09", "2012-10", "2012-11", "2012-12", "2013-01", "2013-02", "2013-03", "2013-04", "2013-05", "2013-06", "2013-07", "2013-08", "2013-09", "2013-10", "2013-11", "2013-12", "2014-01", "2014-02", "2014-03", "2014-04", "2014-05", "2014-06", "2014-07", "2014-08", "2014-09", "2014-10", "2014-11", "2014-12", "2015-01", "2015-02", "2015-03", "2015-04", "2015-05", "2015-06", "2015-07", "2015-08", "2015-09", "2015-10", "2015-11", "2015-12", "2016-01", "2016-02", "2016-03", "2016-04", "2016-05", "2016-06", "2016-07", "2016-08", "2016-09", "2016-10", "2016-11", "2016-12", "2017-01", "2017-02", "2017-03", "2017-04", "2017-05", "2017-06", "2017-07", "2017-08", "2017-09", "2017-10", "2017-11", "2017-12", "2018-01", "2018-02", "2018-03", "2018-04", "2018-05", "2018-06", "2018-07", "2018-08", "2018-09", "2018-10", "2018-11", "2018-12", "2019-01", "2019-02", "2019-03", "2019-04", "2019-05", "2019-06", "2019-07", "2019-08", "2019-09", "2019-10", "2019-11", "2019-12", "2020-01", "2020-02", "2020-03", "2020-04", "2020-05", "2020-06", "2020-07", "2020-08", "2020-09", "2020-10", "2020-11", "2020-12", "2021-01", "2021-02", "2021-03", "2021-04", "2021-05", "2021-06", "2021-07", "2021-08", "2021-09", "2021-10", "2021-11", "2021-12", "2022-01", "2022-02", "2022-03", "2022-04", "2022-05", "2022-06", "2022-07", "2022-08", "2022-09", "2022-10", "2022-11", "2022-12", "2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"], "ao_ano": [267.99, 277.13, 279.03, 276.09, 276.65, 284.54, 307.67, 312.14, 303.32, 293.51, 301.97, 292.95, 306.5, 319.02, 306.69, 311.48, 295.2, 286.55, 275.97, 267.08, 262.98, 257.95, 250.18, 254.45, 252.63, 254.85, 254.53, 255.35, 260.52, 260.74, 263.23, 267.23, 272.64, 285.95, 282.22, 292.85, 290.64, 277.44, 280.27, 286.08, 285.81, 293.26, 284.51, 300.66, 312.83, 320.55, 326.74, 333.69, 335.58, 335.99, 355.11, 376.25, 398.09, 401.41, 414.97, 399.97, 422.49, 430.83, 447.78, 454.3, 457.87, 463.14, 474.71, 470.62, 469.76, 482.74, 491.25, 483.97, 494.82, 497.73, 497.5, 487.77, 490.33, 424.36, 358.76, 383.16, 424.87, 428.02, 348.73, 354.88, 359.17, 352.7, 341.8, 347.13, 348.59, 349.69, 315.35, 297.91, 279.97, 283.38, 284.22, 282.56, 288.37, 292.86, 288.58, 297.11, 301.08, 298.17, 299.81, 300.56, 300.41, 306.21, 306.99, 315.48, 315.93, 316.91, 314.59, 321.67, 327.26, 313.46, 302.5, 288.19, 307.94, 305.65, 306.98, 314.92, 320.75, 328.18, 329.71, 327.04, 335.85, 336.42, 329.92, 329.1, 331.17, 335.46, 338.68, 342.22, 343.71, 347.38, 346.28, 355.19, 359.07, 363.97, 368.84, 370.35, 394.93, 399.61, 390.87, 409.49, 396.3, 411.93, 415.69, 420.42, 433.33, 447.33, 453.97, 435.84, 441.33, 445.51, 441.11, 444.92, 434.84, 442.1, 419.18, 412.05, 421.27, 423.44, 422.41, 428.68, 432.19, 426.9, 438.42, 438.92, 445.9, 451.6, 450.74, 455.66, 457.48, 456.94, 459.84, 454.19, 452.67, 453.64, 448.06, 447.09, 448.37, 442.41, 429.42, 442.26, 433.06, 431.97, 441.06, 447.39, 436.1, 444.89, 451.57, 445.99]}, "parcelado": {"meses": ["2011-03", "2011-04", "2011-05", "2011-06", "2011-07", "2011-08", "2011-09", "2011-10", "2011-11", "2011-12", "2012-01", "2012-02", "2012-03", "2012-04", "2012-05", "2012-06", "2012-07", "2012-08", "2012-09", "2012-10", "2012-11", "2012-12", "2013-01", "2013-02", "2013-03", "2013-04", "2013-05", "2013-06", "2013-07", "2013-08", "2013-09", "2013-10", "2013-11", "2013-12", "2014-01", "2014-02", "2014-03", "2014-04", "2014-05", "2014-06", "2014-07", "2014-08", "2014-09", "2014-10", "2014-11", "2014-12", "2015-01", "2015-02", "2015-03", "2015-04", "2015-05", "2015-06", "2015-07", "2015-08", "2015-09", "2015-10", "2015-11", "2015-12", "2016-01", "2016-02", "2016-03", "2016-04", "2016-05", "2016-06", "2016-07", "2016-08", "2016-09", "2016-10", "2016-11", "2016-12", "2017-01", "2017-02", "2017-03", "2017-04", "2017-05", "2017-06", "2017-07", "2017-08", "2017-09", "2017-10", "2017-11", "2017-12", "2018-01", "2018-02", "2018-03", "2018-04", "2018-05", "2018-06", "2018-07", "2018-08", "2018-09", "2018-10", "2018-11", "2018-12", "2019-01", "2019-02", "2019-03", "2019-04", "2019-05", "2019-06", "2019-07", "2019-08", "2019-09", "2019-10", "2019-11", "2019-12", "2020-01", "2020-02", "2020-03", "2020-04", "2020-05", "2020-06", "2020-07", "2020-08", "2020-09", "2020-10", "2020-11", "2020-12", "2021-01", "2021-02", "2021-03", "2021-04", "2021-05", "2021-06", "2021-07", "2021-08", "2021-09", "2021-10", "2021-11", "2021-12", "2022-01", "2022-02", "2022-03", "2022-04", "2022-05", "2022-06", "2022-07", "2022-08", "2022-09", "2022-10", "2022-11", "2022-12", "2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"], "ao_ano": [123.32, 124.27, 118.04, 118.68, 112.38, 104.75, 111.11, 108.82, 109.03, 103.59, 111.03, 112.1, 107.57, 113.48, 111.55, 113.96, 113.49, 114.05, 118.1, 113.06, 109.77, 106.74, 107.18, 106.42, 105.17, 100.13, 105.36, 105.94, 103.44, 106.07, 101.49, 102.46, 105.6, 103.96, 106.45, 105.83, 104.77, 104.71, 105.92, 106.09, 105.56, 106.68, 107.57, 106.85, 106.99, 104.11, 106.34, 112.07, 111.48, 114.52, 115.85, 119.6, 120.65, 129.16, 129.03, 131.31, 134.84, 136.21, 144.45, 146.08, 145.91, 150.41, 148.99, 149.5, 151.35, 152.2, 154.85, 156.14, 155.43, 153.75, 161.92, 163.48, 158.46, 162.16, 159.59, 157.89, 159.64, 160.93, 165.29, 166.97, 168.45, 169.11, 167.89, 175.41, 170.37, 171.85, 165.49, 168.13, 167.13, 166.73, 164.5, 166.06, 161.56, 158.91, 163.07, 170.47, 178.46, 170.84, 174.11, 175.58, 175.24, 177.29, 178.24, 173.58, 177.77, 175.81, 184.08, 186.69, 188.94, 148.79, 138.39, 118.15, 129.88, 137.79, 142.03, 148.62, 146.84, 148.89, 161.52, 167.06, 167.55, 165.65, 164.44, 164.49, 163.67, 163.62, 168.66, 172.62, 167.44, 168.41, 172.46, 174.32, 172.49, 175.49, 172.73, 173.19, 181.7, 186.84, 185.55, 184.98, 180.66, 181.44, 183.12, 191.83, 193.16, 200.54, 194.2, 196.07, 198.2, 194.58, 193.79, 195.93, 195.69, 196.91, 188.44, 188.86, 190.67, 181.97, 185.86, 182.45, 178.09, 182.32, 185.77, 179.96, 183.18, 171.14, 176.16, 186.27, 187.6, 184.54, 186.51, 189.04, 187.92, 185.14, 182.93, 187.4, 190.63, 192.45, 194.87, 196.5, 192.07, 188.06, 189.55, 191.42, 189.41, 192.08, 193.01, 194.68]}, "cheque": {"meses": ["2011-03", "2011-04", "2011-05", "2011-06", "2011-07", "2011-08", "2011-09", "2011-10", "2011-11", "2011-12", "2012-01", "2012-02", "2012-03", "2012-04", "2012-05", "2012-06", "2012-07", "2012-08", "2012-09", "2012-10", "2012-11", "2012-12", "2013-01", "2013-02", "2013-03", "2013-04", "2013-05", "2013-06", "2013-07", "2013-08", "2013-09", "2013-10", "2013-11", "2013-12", "2014-01", "2014-02", "2014-03", "2014-04", "2014-05", "2014-06", "2014-07", "2014-08", "2014-09", "2014-10", "2014-11", "2014-12", "2015-01", "2015-02", "2015-03", "2015-04", "2015-05", "2015-06", "2015-07", "2015-08", "2015-09", "2015-10", "2015-11", "2015-12", "2016-01", "2016-02", "2016-03", "2016-04", "2016-05", "2016-06", "2016-07", "2016-08", "2016-09", "2016-10", "2016-11", "2016-12", "2017-01", "2017-02", "2017-03", "2017-04", "2017-05", "2017-06", "2017-07", "2017-08", "2017-09", "2017-10", "2017-11", "2017-12", "2018-01", "2018-02", "2018-03", "2018-04", "2018-05", "2018-06", "2018-07", "2018-08", "2018-09", "2018-10", "2018-11", "2018-12", "2019-01", "2019-02", "2019-03", "2019-04", "2019-05", "2019-06", "2019-07", "2019-08", "2019-09", "2019-10", "2019-11", "2019-12", "2020-01", "2020-02", "2020-03", "2020-04", "2020-05", "2020-06", "2020-07", "2020-08", "2020-09", "2020-10", "2020-11", "2020-12", "2021-01", "2021-02", "2021-03", "2021-04", "2021-05", "2021-06", "2021-07", "2021-08", "2021-09", "2021-10", "2021-11", "2021-12", "2022-01", "2022-02", "2022-03", "2022-04", "2022-05", "2022-06", "2022-07", "2022-08", "2022-09", "2022-10", "2022-11", "2022-12", "2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"], "ao_ano": [145.33, 148.21, 149.74, 150.71, 151.52, 151.25, 151.3, 151.67, 152.46, 150.85, 150.69, 150.61, 151.0, 144.15, 139.93, 138.29, 126.2, 124.31, 124.24, 123.32, 123.03, 121.91, 122.4, 122.58, 122.09, 121.62, 121.13, 121.77, 121.96, 122.64, 125.51, 126.35, 127.46, 129.18, 134.9, 137.07, 139.33, 141.43, 147.68, 150.48, 152.44, 153.24, 159.8, 163.17, 166.31, 174.61, 181.34, 185.97, 191.29, 196.5, 202.34, 209.69, 213.84, 218.92, 228.91, 241.5, 247.79, 251.08, 255.95, 255.87, 263.0, 268.98, 270.24, 273.16, 276.82, 281.47, 281.41, 285.17, 284.62, 282.57, 281.94, 279.18, 282.54, 282.34, 279.64, 276.83, 275.5, 272.35, 276.36, 277.43, 276.42, 273.2, 276.07, 274.54, 276.12, 274.09, 266.29, 260.44, 258.28, 257.54, 255.45, 257.37, 261.28, 261.83, 267.25, 265.57, 271.74, 275.15, 272.65, 272.51, 269.56, 255.42, 245.65, 260.41, 263.98, 247.56, 140.82, 130.6, 130.61, 119.56, 116.22, 112.64, 111.73, 112.17, 114.04, 112.28, 113.48, 115.59, 120.29, 125.52, 122.28, 124.34, 123.02, 125.61, 124.02, 125.1, 129.62, 128.19, 129.67, 127.94, 125.65, 132.49, 127.84, 132.69, 127.85, 129.16, 127.42, 128.44, 134.3, 133.38, 133.75, 132.12, 131.1, 134.66, 130.35, 133.5, 130.75, 134.56, 132.04, 131.89, 133.94, 131.57, 132.49, 128.11, 125.76, 132.09, 128.12, 130.64, 131.88, 131.28, 131.59, 132.92, 136.29, 135.46, 138.16, 134.83, 135.54, 142.18, 132.21, 137.36, 134.9, 135.74, 138.19, 138.19, 140.73, 139.11, 140.58, 138.89, 137.44, 146.3, 138.9, 140.93, 137.25, 139.95, 137.62, 136.27, 138.65, 136.14]}, "pf_total": {"meses": ["2011-03", "2011-04", "2011-05", "2011-06", "2011-07", "2011-08", "2011-09", "2011-10", "2011-11", "2011-12", "2012-01", "2012-02", "2012-03", "2012-04", "2012-05", "2012-06", "2012-07", "2012-08", "2012-09", "2012-10", "2012-11", "2012-12", "2013-01", "2013-02", "2013-03", "2013-04", "2013-05", "2013-06", "2013-07", "2013-08", "2013-09", "2013-10", "2013-11", "2013-12", "2014-01", "2014-02", "2014-03", "2014-04", "2014-05", "2014-06", "2014-07", "2014-08", "2014-09", "2014-10", "2014-11", "2014-12", "2015-01", "2015-02", "2015-03", "2015-04", "2015-05", "2015-06", "2015-07", "2015-08", "2015-09", "2015-10", "2015-11", "2015-12", "2016-01", "2016-02", "2016-03", "2016-04", "2016-05", "2016-06", "2016-07", "2016-08", "2016-09", "2016-10", "2016-11", "2016-12", "2017-01", "2017-02", "2017-03", "2017-04", "2017-05", "2017-06", "2017-07", "2017-08", "2017-09", "2017-10", "2017-11", "2017-12", "2018-01", "2018-02", "2018-03", "2018-04", "2018-05", "2018-06", "2018-07", "2018-08", "2018-09", "2018-10", "2018-11", "2018-12", "2019-01", "2019-02", "2019-03", "2019-04", "2019-05", "2019-06", "2019-07", "2019-08", "2019-09", "2019-10", "2019-11", "2019-12", "2020-01", "2020-02", "2020-03", "2020-04", "2020-05", "2020-06", "2020-07", "2020-08", "2020-09", "2020-10", "2020-11", "2020-12", "2021-01", "2021-02", "2021-03", "2021-04", "2021-05", "2021-06", "2021-07", "2021-08", "2021-09", "2021-10", "2021-11", "2021-12", "2022-01", "2022-02", "2022-03", "2022-04", "2022-05", "2022-06", "2022-07", "2022-08", "2022-09", "2022-10", "2022-11", "2022-12", "2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"], "ao_ano": [47.59, 48.73, 48.46, 48.29, 48.62, 47.92, 48.42, 49.57, 48.22, 45.84, 47.59, 48.39, 48.19, 47.38, 44.65, 43.87, 42.71, 41.77, 41.82, 40.94, 40.42, 38.9, 39.2, 40.37, 39.79, 39.59, 39.31, 39.99, 40.9, 41.36, 41.8, 42.79, 43.14, 42.51, 44.16, 46.48, 46.75, 46.67, 47.13, 47.92, 48.02, 48.4, 47.47, 49.11, 49.71, 48.47, 50.99, 53.11, 53.13, 54.79, 56.28, 57.53, 58.77, 60.13, 61.3, 63.37, 64.01, 62.73, 65.8, 67.33, 68.57, 70.42, 70.7, 70.18, 70.75, 71.15, 72.61, 72.87, 72.93, 70.99, 71.79, 72.0, 71.23, 66.58, 62.14, 62.22, 63.65, 62.31, 58.55, 58.85, 57.81, 54.49, 55.08, 56.94, 56.54, 56.3, 53.09, 52.25, 51.24, 50.91, 51.11, 51.19, 50.85, 48.09, 50.33, 51.95, 52.65, 52.45, 51.8, 52.08, 51.13, 50.84, 49.87, 48.48, 48.97, 46.12, 45.72, 46.86, 46.38, 43.99, 42.86, 40.15, 39.09, 38.29, 37.45, 38.37, 37.3, 36.22, 38.5, 39.23, 39.9, 40.4, 39.03, 39.06, 38.81, 39.61, 40.36, 42.33, 43.53, 44.21, 45.51, 47.28, 48.7, 49.06, 49.56, 50.65, 52.44, 53.1, 52.77, 55.54, 56.23, 54.53, 55.35, 56.98, 57.39, 59.25, 58.6, 57.79, 56.97, 56.52, 56.06, 55.13, 54.76, 53.94, 52.25, 52.66, 53.36, 52.82, 52.62, 52.61, 52.19, 51.79, 52.26, 52.39, 53.16, 53.11, 54.22, 56.82, 57.08, 58.31, 58.98, 59.4, 58.44, 58.79, 58.66, 59.16, 61.08, 60.5, 61.23, 62.12, 61.72, 62.98, 62.19, 61.93, 60.3, 61.74, 62.38, 62.57]}}, "anual": [{"ano": 2016, "meses": 12, "rotativo": 474.1, "parcelado": 150.8, "cheque": 273.3}, {"ano": 2017, "meses": 12, "rotativo": 409.2, "parcelado": 162.8, "cheque": 277.8}, {"ano": 2018, "meses": 12, "rotativo": 309.3, "parcelado": 167.0, "cheque": 264.9}, {"ano": 2019, "meses": 12, "rotativo": 303.9, "parcelado": 174.2, "cheque": 264.0}, {"ano": 2020, "meses": 12, "rotativo": 312.7, "parcelado": 151.6, "cheque": 119.1}, {"ano": 2021, "meses": 12, "rotativo": 335.6, "parcelado": 166.3, "cheque": 125.5}, {"ano": 2022, "meses": 12, "rotativo": 380.6, "parcelado": 178.5, "cheque": 130.4}, {"ano": 2023, "meses": 12, "rotativo": 438.0, "parcelado": 194.5, "cheque": 132.1}, {"ano": 2024, "meses": 12, "rotativo": 430.1, "parcelado": 183.2, "cheque": 132.4}, {"ano": 2025, "meses": 12, "rotativo": 452.3, "parcelado": 186.4, "cheque": 137.8}, {"ano": 2026, "meses": 10, "rotativo": 440.4, "parcelado": 192.2, "cheque": 138.9}], "bancos": [{"id": "rotativo", "nome": "Cartão de crédito rotativo", "n": 62, "p10": 125.01, "p25": 243.83, "mediana": 442.81, "p75": 696.5, "p90": 885.09, "razao": 7.1}, {"id": "cheque", "nome": "Cheque especial", "n": 31, "p10": 40.26, "p25": 80.48, "mediana": 153.7, "p75": 159.4, "p90": 159.87, "razao": 4.0}, {"id": "parcelado", "nome": "Cartão de crédito parcelado", "n": 63, "p10": 51.09, "p25": 110.99, "mediana": 152.03, "p75": 245.44, "p90": 312.0, "razao": 6.1}, {"id": "nao_consignado", "nome": "Crédito pessoal não consignado", "n": 80, "p10": 23.84, "p25": 36.71, "mediana": 79.2, "p75": 252.83, "p90": 358.03, "razao": 15.0}, {"id": "consig_privado", "nome": "Consignado trabalhador do setor privado", "n": 52, "p10": 30.23, "p25": 38.95, "mediana": 50.5, "p75": 64.2, "p90": 71.33, "razao": 2.4}, {"id": "consig_publico", "nome": "Consignado servidor público", "n": 44, "p10": 22.23, "p25": 22.67, "mediana": 24.59, "p75": 27.27, "p90": 48.48, "razao": 2.2}, {"id": "veiculos", "nome": "Financiamento de veículos", "n": 40, "p10": 12.89, "p25": 16.06, "mediana": 24.36, "p75": 27.53, "p90": 36.29, "razao": 2.8}, {"id": "consig_inss", "nome": "Consignado aposentado e pensionista INSS", "n": 38, "p10": 20.64, "p25": 23.1, "mediana": 24.17, "p75": 24.86, "p90": 25.12, "razao": 1.2}], "pontos": {"rotativo": [[0.89, 0.07], [10.31, 0.82], [55.25, 3.73], [70.98, 4.57], [72.16, 4.63], [78.73, 4.96], [125.01, 6.99], [178.82, 8.92], [183.49, 9.07], [199.66, 9.58], [214.16, 10.01], [220.13, 10.18], [221.17, 10.21], [227.82, 10.4], [238.71, 10.7], [243.83, 10.84], [247.19, 10.93], [270.69, 11.54], [271.18, 11.55], [286.88, 11.93], [289.11, 11.99], [297.21, 12.18], [299.21, 12.23], [302.26, 12.3], [318.97, 12.68], [331.16, 12.95], [349.79, 13.35], [370.34, 13.77], [387.34, 14.11], [435.09, 15.0], [442.81, 15.14], [472.0, 15.64], [482.54, 15.82], [490.98, 15.96], [495.52, 16.03], [499.61, 16.1], [500.0, 16.1], [501.38, 16.13], [508.79, 16.24], [512.97, 16.31], [540.53, 16.74], [544.51, 16.8], [608.9, 17.73], [624.57, 17.94], [635.48, 18.09], [637.83, 18.12], [696.5, 18.88], [707.75, 19.02], [729.42, 19.28], [731.05, 19.3], [742.07, 19.43], [747.33, 19.49], [754.53, 19.58], [792.3, 20.01], [798.35, 20.08], [885.09, 21.0], [889.66, 21.05], [898.89, 21.14], [932.02, 21.47], [936.46, 21.51], [989.47, 22.02], [1354.33, 24.99]], "parcelado": [[1.79, 0.15], [14.22, 1.11], [39.15, 2.79], [39.44, 2.81], [40.91, 2.9], [47.32, 3.28], [51.09, 3.5], [60.15, 4.0], [61.71, 4.09], [76.0, 4.82], [84.81, 5.25], [86.57, 5.33], [102.73, 6.07], [103.31, 6.09], [105.34, 6.18], [110.99, 6.42], [112.0, 6.46], [119.62, 6.78], [123.47, 6.93], [124.2, 6.96], [128.28, 7.12], [130.48, 7.21], [132.03, 7.27], [132.43, 7.28], [134.41, 7.36], [136.22, 7.43], [138.47, 7.51], [138.53, 7.51], [142.29, 7.65], [145.06, 7.76], [151.04, 7.97], [152.03, 8.01], [157.05, 8.19], [166.45, 8.51], [167.95, 8.56], [175.33, 8.81], [177.74, 8.89], [178.2, 8.9], [185.13, 9.12], [192.8, 9.37], [199.89, 9.58], [210.39, 9.9], [216.51, 10.08], [217.0, 10.09], [217.19, 10.1], [218.62, 10.14], [235.41, 10.61], [245.44, 10.88], [263.49, 11.35], [263.87, 11.36], [278.44, 11.73], [279.41, 11.75], [281.65, 11.81], [288.19, 11.97], [300.96, 12.27], [310.28, 12.48], [312.0, 12.52], [315.7, 12.61], [368.52, 13.74], [452.88, 15.32], [487.59, 15.9], [499.75, 16.1], [747.34, 19.49]], "cheque": [[29.04, 2.15], [29.48, 2.18], [34.6, 2.51], [40.26, 2.86], [51.38, 3.52], [67.54, 4.39], [69.83, 4.51], [80.48, 5.04], [83.88, 5.21], [100.15, 5.95], [102.33, 6.05], [103.51, 6.1], [133.72, 7.33], [139.79, 7.56], [142.25, 7.65], [153.7, 8.07], [155.23, 8.12], [155.33, 8.12], [157.68, 8.21], [158.09, 8.22], [158.64, 8.24], [159.27, 8.26], [159.31, 8.26], [159.4, 8.27], [159.53, 8.27], [159.59, 8.27], [159.6, 8.27], [159.87, 8.28], [160.39, 8.3], [167.85, 8.56], [297.38, 12.18]], "nao_consignado": [[0.0, 0.0], [0.0, 0.0], [12.47, 0.98], [21.72, 1.65], [22.32, 1.69], [22.71, 1.72], [23.38, 1.77], [23.84, 1.8], [24.54, 1.85], [24.58, 1.85], [24.6, 1.85], [24.78, 1.86], [25.52, 1.91], [26.08, 1.95], [26.56, 1.98], [31.62, 2.32], [33.96, 2.47], [35.0, 2.53], [35.3, 2.55], [36.71, 2.64], [38.04, 2.72], [38.28, 2.74], [40.04, 2.85], [41.77, 2.95], [46.26, 3.22], [49.57, 3.41], [50.51, 3.47], [52.94, 3.6], [52.99, 3.61], [53.78, 3.65], [56.36, 3.8], [58.27, 3.9], [62.35, 4.12], [65.26, 4.28], [67.64, 4.4], [69.81, 4.51], [70.8, 4.56], [73.74, 4.71], [74.5, 4.75], [79.2, 4.98], [81.74, 5.1], [84.91, 5.26], [86.53, 5.33], [108.51, 6.32], [115.37, 6.6], [120.29, 6.8], [142.57, 7.66], [146.64, 7.81], [157.61, 8.21], [165.97, 8.49], [169.61, 8.62], [182.38, 9.04], [186.95, 9.18], [204.55, 9.72], [214.14, 10.01], [232.16, 10.52], [239.6, 10.73], [250.03, 11.01], [251.24, 11.04], [252.83, 11.08], [259.19, 11.24], [267.14, 11.45], [272.2, 11.57], [276.71, 11.69], [277.62, 11.71], [294.04, 12.11], [300.06, 12.25], [328.14, 12.88], [329.07, 12.9], [336.21, 13.06], [356.44, 13.49], [358.03, 13.52], [419.03, 14.71], [425.31, 14.82], [439.91, 15.09], [450.81, 15.28], [461.15, 15.46], [464.0, 15.51], [539.97, 16.73], [967.71, 21.82]], "consig_privado": [[14.47, 1.13], [26.05, 1.95], [27.1, 2.02], [27.55, 2.05], [29.18, 2.16], [30.23, 2.23], [31.46, 2.31], [31.78, 2.33], [31.94, 2.34], [32.4, 2.37], [37.7, 2.7], [37.75, 2.71], [38.95, 2.78], [41.03, 2.91], [41.13, 2.91], [41.35, 2.93], [42.76, 3.01], [43.09, 3.03], [44.8, 3.13], [45.04, 3.15], [45.75, 3.19], [46.65, 3.24], [48.37, 3.34], [48.46, 3.35], [50.04, 3.44], [50.5, 3.47], [50.75, 3.48], [50.92, 3.49], [51.12, 3.5], [52.04, 3.55], [55.74, 3.76], [55.82, 3.77], [55.9, 3.77], [56.17, 3.78], [59.96, 3.99], [60.11, 4.0], [63.52, 4.18], [63.9, 4.2], [64.2, 4.22], [64.61, 4.24], [64.71, 4.25], [65.86, 4.31], [66.53, 4.34], [67.43, 4.39], [69.12, 4.48], [70.15, 4.53], [71.33, 4.59], [72.38, 4.64], [79.01, 4.97], [79.66, 5.0], [80.65, 5.05], [92.84, 5.63]], "veiculos": [[7.25, 0.59], [12.54, 0.99], [12.8, 1.01], [12.89, 1.02], [13.45, 1.06], [13.76, 1.08], [14.09, 1.1], [15.9, 1.24], [15.91, 1.24], [16.06, 1.25], [17.64, 1.36], [18.35, 1.41], [21.27, 1.62], [21.36, 1.63], [22.45, 1.7], [22.59, 1.71], [22.64, 1.72], [22.75, 1.72], [23.05, 1.74], [24.36, 1.83], [24.39, 1.84], [24.45, 1.84], [24.76, 1.86], [25.21, 1.89], [25.52, 1.91], [26.62, 1.99], [26.74, 1.99], [27.44, 2.04], [27.51, 2.05], [27.53, 2.05], [28.12, 2.09], [29.08, 2.15], [30.81, 2.26], [33.92, 2.46], [35.77, 2.58], [36.29, 2.61], [41.75, 2.95], [42.58, 3.0], [46.71, 3.25], [50.68, 3.48]], "consig_publico": [[18.64, 1.44], [20.25, 1.55], [20.51, 1.57], [21.53, 1.64], [22.23, 1.69], [22.25, 1.69], [22.34, 1.69], [22.48, 1.7], [22.53, 1.71], [22.62, 1.71], [22.67, 1.72], [22.98, 1.74], [23.07, 1.75], [23.14, 1.75], [23.34, 1.76], [23.53, 1.78], [23.55, 1.78], [23.66, 1.79], [23.8, 1.8], [24.15, 1.82], [24.33, 1.83], [24.59, 1.85], [24.6, 1.85], [24.68, 1.86], [25.01, 1.88], [25.49, 1.91], [25.5, 1.91], [25.51, 1.91], [25.58, 1.92], [25.59, 1.92], [25.85, 1.93], [25.99, 1.94], [27.27, 2.03], [29.08, 2.15], [30.13, 2.22], [30.23, 2.23], [30.96, 2.27], [31.54, 2.31], [31.77, 2.33], [48.48, 3.35], [54.27, 3.68], [58.63, 3.92], [66.19, 4.32], [140.52, 7.59]], "consig_inss": [[19.68, 1.51], [20.09, 1.54], [20.4, 1.56], [20.64, 1.58], [20.93, 1.6], [21.55, 1.64], [22.5, 1.71], [22.51, 1.71], [22.66, 1.72], [23.1, 1.75], [23.13, 1.75], [23.15, 1.75], [23.16, 1.75], [23.33, 1.76], [23.65, 1.78], [23.98, 1.81], [24.03, 1.81], [24.11, 1.82], [24.17, 1.82], [24.19, 1.82], [24.22, 1.82], [24.37, 1.83], [24.45, 1.84], [24.51, 1.84], [24.63, 1.85], [24.71, 1.86], [24.73, 1.86], [24.73, 1.86], [24.86, 1.87], [24.93, 1.87], [24.97, 1.88], [24.97, 1.88], [24.98, 1.88], [25.0, 1.88], [25.12, 1.89], [25.14, 1.89], [25.43, 1.91], [29.04, 2.15]]}}</script>
+<script>
+(function () {
+  "use strict";
+  document.documentElement.classList.add("com-js");
+  var D = JSON.parse(document.getElementById("dados").textContent);
+  var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var SVG = "http://www.w3.org/2000/svg";
+
+  // ---------- formatação ----------
+  function num(v, casas) {
+    if (v === null || v === undefined) return "sem dado";
+    return v.toLocaleString("pt-BR", { minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0 });
+  }
+  function pct(v, casas) { return num(v, casas === undefined ? 1 : casas) + "%"; }
+  function reais(v) { return "R$ " + num(Math.round(v)); }
+  var MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  function rotMes(m) { var p = m.split("-"); return MESES[+p[1] - 1] + "/" + p[0]; }
+  function el(tag, cls, texto) { var e = document.createElement(tag); if (cls) e.className = cls; if (texto !== undefined) e.textContent = texto; return e; }
+  function sv(tag, attrs) { var e = document.createElementNS(SVG, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  var NOME = {}; D.ranking.forEach(function (r) { NOME[r.id] = r.curto; }); NOME.pf_total = "Total pessoa física";
+
+  // ---------- dica flutuante (mouse, toque e teclado) ----------
+  var dica = document.getElementById("dica");
+  function mostrarDica(alvo, linhas, x, y) {
+    dica.textContent = "";
+    linhas.forEach(function (l, i) { dica.appendChild(el(i === 0 ? "b" : "div", null, l)); });
+    if (x === undefined) { var r = alvo.getBoundingClientRect(); x = r.left + Math.min(r.width / 2, 160); y = r.top; }
+    dica.classList.add("visivel");
+    var w = dica.offsetWidth, h = dica.offsetHeight;
+    var left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8);
+    var top = y - h - 12; if (top < 60) top = y + 22;
+    dica.style.transform = "translate(" + Math.round(left) + "px," + Math.round(top) + "px)";
+  }
+  function esconderDica() { dica.classList.remove("visivel"); }
+  function ligarDica(alvo, linhas) {
+    alvo.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") mostrarDica(alvo, typeof linhas === "function" ? linhas() : linhas, e.clientX, e.clientY); });
+    alvo.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") mostrarDica(alvo, typeof linhas === "function" ? linhas() : linhas, e.clientX, e.clientY); });
+    alvo.addEventListener("pointerleave", esconderDica);
+    alvo.addEventListener("focus", function () { if (alvo.matches(":focus-visible")) mostrarDica(alvo, typeof linhas === "function" ? linhas() : linhas); });
+    alvo.addEventListener("blur", esconderDica);
+  }
+  window.addEventListener("scroll", esconderDica, { passive: true });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") esconderDica(); });
+
+  function alternar(grupo, aoMudar) {
+    var botoes = grupo.querySelectorAll(".chip");
+    botoes.forEach(function (b) {
+      b.addEventListener("click", function () {
+        botoes.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        aoMudar(b.dataset.valor);
+      });
+    });
+  }
+
+  // ---------- barras horizontais ----------
+  // itens: [{chave, nome, valor, fantasma, rotulo, classe, dica:[...]}]
+  // ao trocar a medida, as barras existentes mudam de tamanho em vez de piscar
+  function desenharBarras(lista, itens, max, ref) {
+    var antes = {};
+    lista.querySelectorAll(".barra").forEach(function (b) {
+      antes[b.dataset.chave] = { c: b.querySelector(".barra-cheia").style.transform, f: (b.querySelector(".barra-fantasma") || {}).style };
+    });
+    var primeira = !lista.children.length;
+    lista.textContent = "";
+    var animar = [];
+    itens.forEach(function (it) {
+      var li = el("li");
+      var linha = el("div", "barra"); linha.tabIndex = 0; linha.dataset.chave = it.chave;
+      linha.appendChild(el("span", "barra-nome", it.nome));
+      var trilho = el("span", "barra-trilho"); trilho.setAttribute("aria-hidden", "true");
+      var finais = [];
+      if (it.fantasma) {
+        var f = el("span", "barra-fantasma"); var ff = "scaleX(" + Math.max(it.fantasma / max, 0.004) + ")";
+        f.style.transform = ff; trilho.appendChild(f); finais.push([f, ff, antes[it.chave] && antes[it.chave].f ? antes[it.chave].f.transform : null]);
+      }
+      var cheia = el("span", "barra-cheia " + (it.classe || ""));
+      var fc = "scaleX(" + Math.max(it.valor / max, 0.004) + ")";
+      cheia.style.transform = fc; trilho.appendChild(cheia);
+      finais.push([cheia, fc, antes[it.chave] ? antes[it.chave].c : null]);
+      if (ref) { var m = el("span", "barra-ref"); m.style.left = (100 * ref / max) + "%"; trilho.appendChild(m); }
+      linha.appendChild(trilho);
+      linha.appendChild(el("span", "barra-valor", it.rotulo));
+      linha.appendChild(el("span", "so-leitor", ". " + it.dica.slice(1).join(". ")));
+      ligarDica(linha, it.dica);
+      li.appendChild(linha); lista.appendChild(li);
+      finais.forEach(function (p) {
+        if (calmo) return;
+        if (primeira) { p[0].style.transform = "scaleX(0)"; animar.push(p); }
+        else if (p[2] && p[2] !== p[1]) { p[0].style.transform = p[2]; animar.push(p); }
+      });
+    });
+    if (animar.length) requestAnimationFrame(function () { requestAnimationFrame(function () {
+      animar.forEach(function (p, i) { if (primeira) p[0].style.transitionDelay = Math.min(i * 25, 300) + "ms"; p[0].style.transform = p[1]; });
+      if (primeira) setTimeout(function () { animar.forEach(function (p) { p[0].style.transitionDelay = ""; }); }, 900);
+    }); });
+  }
+  function classeModalidade(id) { return id === "rotativo" ? "marcada" : (id === "parcelado" || id === "cheque") ? "" : "contexto"; }
+
+  // ---------- 1. ranking ----------
+  var listaRank = document.getElementById("graf-rank");
+  function desenharRank(medida) {
+    var aa = medida === "aa";
+    var itens = D.ranking.slice().sort(function (a, b) { return b[medida] - a[medida]; });
+    var max = Math.max.apply(null, itens.map(function (r) { return r[medida]; }));
+    document.getElementById("rank-titulo").textContent = (aa ? "Taxa média ao ano" : "Taxa média ao mês") + ", pessoa física, " + D.mes_referencia;
+    desenharBarras(listaRank, itens.map(function (r) {
+      return {
+        chave: r.id, nome: r.nome, valor: r[medida], rotulo: pct(r[medida], aa ? 1 : 2), classe: classeModalidade(r.id),
+        dica: [r.nome, pct(r.aa) + " ao ano · " + pct(r.am, 2) + " ao mês", "Média dos últimos 12 meses: " + pct(r.media12) + " ao ano", num(r.vezes, 1) + " vezes a taxa do consignado do INSS"]
+      };
+    }), max, null);
+  }
+  alternar(document.getElementById("medida-rank"), desenharRank);
+
+  // ---------- tabelas ordenáveis ----------
+  function tabelaOrdenavel(tabela, lista, estado, linha) {
+    function desenhar() {
+      var c = estado.campo, s = estado.asc ? 1 : -1;
+      var corpo = tabela.tBodies[0]; corpo.textContent = "";
+      lista.slice().sort(function (a, b) {
+        var x = a[c], y = b[c];
+        if (x === null) return 1; if (y === null) return -1;
+        return (typeof x === "string" ? x.localeCompare(y, "pt-BR") : x - y) * s;
+      }).forEach(function (r) { var tr = el("tr"); linha(r).forEach(function (cel) { tr.appendChild(el("td", cel[1], cel[0])); }); corpo.appendChild(tr); });
+      tabela.querySelectorAll("th[data-campo]").forEach(function (th) {
+        var ativo = th.dataset.campo === estado.campo;
+        if (ativo) th.setAttribute("aria-sort", estado.asc ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
+        th.querySelector(".seta").textContent = ativo ? (estado.asc ? "▲" : "▼") : "";
+      });
+    }
+    tabela.querySelectorAll("th[data-campo]").forEach(function (th) {
+      th.querySelector("button").addEventListener("click", function () {
+        if (estado.campo === th.dataset.campo) estado.asc = !estado.asc;
+        else { estado.campo = th.dataset.campo; estado.asc = th.dataset.tipo === "texto"; }
+        desenhar();
+      });
+    });
+    desenhar();
+  }
+  tabelaOrdenavel(document.getElementById("tab-rank"), D.ranking, { campo: "aa", asc: false }, function (r) {
+    return [[r.nome, "nome"], [pct(r.am, 2), "num"], [pct(r.aa), "num"], [pct(r.media12), "num"], [num(r.vezes, 1), "num"]];
+  });
+  tabelaOrdenavel(document.getElementById("tab-ano"), D.anual, { campo: "ano", asc: false }, function (r) {
+    return [[String(r.ano) + (r.meses < 12 ? " (" + r.meses + " meses)" : ""), "num"], [pct(r.rotativo), "num"], [pct(r.parcelado), "num"], [pct(r.cheque), "num"]];
+  });
+  tabelaOrdenavel(document.getElementById("tab-ban"), D.bancos, { campo: "mediana", asc: false }, function (r) {
+    return [[r.nome, "nome"], [num(r.n), "num"], [pct(r.p10), "num"], [pct(r.mediana), "num"], [pct(r.p90), "num"], [num(r.razao, 1) + " vezes", "num"]];
+  });
+
+  // ---------- 2. simulador ----------
+  var campoValor = document.getElementById("sim-valor"), campoMeses = document.getElementById("sim-meses");
+  var campoTeto = document.getElementById("sim-teto"), erro = document.getElementById("sim-erro");
+  var simValor = 1000;
+  function simular() {
+    var n = +campoMeses.value, teto = campoTeto.checked;
+    document.getElementById("sim-meses-saida").textContent = n + (n === 1 ? " mês" : " meses");
+    var linhas = D.simulador.map(function (s) {
+      var livre = simValor * Math.pow(1 + s.am / 100, n);
+      var final = s.teto && teto ? Math.min(livre, 2 * simValor) : livre;
+      return { s: s, livre: livre, final: final, cortado: s.teto && teto && livre > final };
+    });
+    linhas.sort(function (a, b) { return b.final - a.final; });
+    var max = Math.max.apply(null, linhas.map(function (l) { return l.livre; }));
+    desenharBarras(document.getElementById("graf-sim"), linhas.map(function (l) {
+      var d = [l.s.nome, "Taxa média: " + pct(l.s.am, 2) + " ao mês", "Dívida: " + reais(l.final) + " (juros de " + reais(l.final - simValor) + ")"];
+      if (l.cortado) d.push("Sem o teto da lei seria " + reais(l.livre));
+      return { chave: l.s.id, nome: l.s.nome, valor: l.final, fantasma: l.cortado ? l.livre : 0, rotulo: reais(l.final), classe: classeModalidade(l.s.id), dica: d };
+    }), max, simValor);
+    var porId = {}; linhas.forEach(function (l) { porId[l.s.id] = l; });
+    var cartoes = document.getElementById("sim-cartoes"); cartoes.textContent = "";
+    [["rotativo", true], ["cheque", false], ["consig_inss", false]].forEach(function (par) {
+      var l = porId[par[0]], li = el("li", par[1] ? "destaque" : "");
+      li.appendChild(el("span", "c-rotulo", l.s.nome));
+      li.appendChild(el("span", "c-valor", reais(l.final)));
+      li.appendChild(el("span", "c-extra", l.cortado ? "sem o teto: " + reais(l.livre) : "juros: " + reais(l.final - simValor)));
+      cartoes.appendChild(li);
+    });
+    var topo = linhas[0], fim = linhas[linhas.length - 1];
+    document.getElementById("sim-resumo").textContent = "Em " + n + (n === 1 ? " mês" : " meses") + ", " + reais(simValor) + " viram " + reais(topo.final) + " no " + topo.s.frase +
+      ", a mais cara nesse cenário, e " + reais(fim.final) + " no " + fim.s.frase + ", a mais barata.";
+    var leg = document.getElementById("sim-legenda"); leg.textContent = "";
+    [["background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta)", "rotativo do cartão"], ["background: var(--cobalto)", "cartão parcelado e cheque especial"], ["background: var(--contexto)", "demais modalidades"]].forEach(function (p) {
+      var s = el("span"), i = el("i"); i.setAttribute("style", p[0]); s.appendChild(i); s.appendChild(document.createTextNode(p[1])); leg.appendChild(s);
+    });
+    var s2 = el("span"), i2 = el("i", "tracejado"); s2.appendChild(i2); s2.appendChild(document.createTextNode("valor emprestado")); leg.appendChild(s2);
+    if (teto) { var s3 = el("span"), i3 = el("i", "fantasma"); s3.appendChild(i3); s3.appendChild(document.createTextNode("o que o teto corta")); leg.appendChild(s3); }
+  }
+  campoValor.addEventListener("input", function () {
+    var v = parseFloat(campoValor.value);
+    if (!(v >= 1 && v <= 1000000)) {
+      campoValor.setAttribute("aria-invalid", "true");
+      erro.textContent = "Digite um valor entre R$ 1 e R$ 1.000.000. O gráfico mostra o último valor válido.";
+      return;
+    }
+    campoValor.removeAttribute("aria-invalid"); erro.textContent = "";
+    simValor = v; simular();
+  });
+  campoMeses.addEventListener("input", simular);
+  campoTeto.addEventListener("change", simular);
+
+  // ---------- 3. linha mês a mês ----------
+  var estadoLinha = { serie: "rotativo", inicio: "2011-03", idx: null };
+  var alvoLinha = document.getElementById("graf-linha");
+  var SERIES = ["rotativo", "cheque", "parcelado", "pf_total"];
+  var MARCOS = [["2020-01", "teto do cheque especial"], ["2024-01", "teto do cartão"]];
+  function desenharLinha() {
+    var todos = D.mensal.rotativo.meses, ini = todos.indexOf(estadoLinha.inicio);
+    var meses = todos.slice(ini);
+    var W = Math.max(alvoLinha.clientWidth, 280), estreito = W < 560;
+    var H = estreito ? 290 : 350, m = { l: 44, r: estreito ? 12 : 16, t: 44, b: 28 };
+    var vals = []; SERIES.forEach(function (s) { vals = vals.concat(D.mensal[s].ao_ano.slice(ini)); });
+    var passo = estreito ? 200 : 100, yMax = Math.ceil(Math.max.apply(null, vals) / passo) * passo;
+    function x(i) { return m.l + i * (W - m.l - m.r) / (meses.length - 1); }
+    function y(v) { return m.t + (1 - v / yMax) * (H - m.t - m.b); }
+    alvoLinha.textContent = "";
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, tabindex: "0", role: "img",
+      "aria-label": "Gráfico de linha da taxa média ao ano, mês a mês. Use as setas para percorrer os meses." });
+    for (var v = 0; v <= yMax; v += passo) {
+      svg.appendChild(sv("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v === 0 ? "rgba(24,32,45,.32)" : "rgba(24,32,45,.1)" }));
+      var t = sv("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end", "class": "eixo-texto" }); t.textContent = num(v) + "%"; svg.appendChild(t);
+    }
+    var pulo = meses.length > 100 ? (estreito ? 3 : 2) : 1;
+    meses.forEach(function (mes, i) {
+      if (!mes.endsWith("-01")) return;
+      var ano = +mes.slice(0, 4); if ((ano - 2011) % pulo !== 0 && pulo > 1) return;
+      var tx = sv("text", { x: x(i), y: H - 8, "text-anchor": "middle", "class": "eixo-texto" }); tx.textContent = estreito ? "'" + mes.slice(2, 4) : mes.slice(0, 4); svg.appendChild(tx);
+    });
+    MARCOS.forEach(function (mc, k) {
+      var i = meses.indexOf(mc[0]); if (i < 0) return;
+      svg.appendChild(sv("line", { x1: x(i), x2: x(i), y1: k === 0 ? m.t - 38 : m.t - 22, y2: H - m.b, stroke: "#18202D", "stroke-width": 1.5, "stroke-dasharray": "4 4" }));
+      // um rótulo por linha de texto, para os dois não se encostarem no celular
+      var tt = sv("text", { x: x(i) + (k === 1 ? -4 : 4), y: k === 0 ? m.t - 26 : m.t - 10, "text-anchor": k === 1 ? "end" : "start", "class": "marco-texto" });
+      tt.textContent = mc[1]; svg.appendChild(tt);
+    });
+    function caminho(serie) {
+      return D.mensal[serie].ao_ano.slice(ini).map(function (v, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); }).join(" ");
+    }
+    SERIES.forEach(function (s) { if (s !== estadoLinha.serie) svg.appendChild(sv("path", { d: caminho(s), fill: "none", stroke: "#7D8696", "stroke-width": 1.5, opacity: 0.7, "stroke-linejoin": "round" })); });
+    var principal = sv("path", { d: caminho(estadoLinha.serie), fill: "none", stroke: "#2B45D8", "stroke-width": 2.5, "stroke-linejoin": "round" });
+    svg.appendChild(principal);
+    var serieVals = D.mensal[estadoLinha.serie].ao_ano.slice(ini), ult = serieVals.length - 1;
+    svg.appendChild(sv("circle", { cx: x(ult), cy: y(serieVals[ult]), r: 4.5, fill: "#2B45D8", stroke: "#F7F8F5", "stroke-width": 2 }));
+    var rf = sv("text", { x: x(ult) - 6, y: y(serieVals[ult]) - 10, "text-anchor": "end", "class": "rotulo-fim" });
+    rf.textContent = pct(serieVals[ult]); svg.appendChild(rf);
+    if (!calmo && desenharLinha.anterior !== estadoLinha.serie + estadoLinha.inicio) {
+      var comp = principal.getTotalLength ? principal.getTotalLength() : 0;
+      if (comp) { principal.style.strokeDasharray = comp; principal.style.strokeDashoffset = comp; principal.getBoundingClientRect(); principal.style.transition = "stroke-dashoffset 700ms cubic-bezier(0.16,1,0.3,1)"; principal.style.strokeDashoffset = 0; }
+    }
+    desenharLinha.anterior = estadoLinha.serie + estadoLinha.inicio;
+    var cruz = sv("line", { y1: m.t, y2: H - m.b, stroke: "#18202D", "stroke-width": 1, opacity: 0 });
+    var bola = sv("circle", { r: 5, fill: "#F2C230", stroke: "#18202D", "stroke-width": 1.5, opacity: 0 });
+    svg.appendChild(cruz); svg.appendChild(bola);
+    function marcar(i, px, py) {
+      i = Math.max(0, Math.min(meses.length - 1, i)); estadoLinha.idx = i;
+      cruz.setAttribute("x1", x(i)); cruz.setAttribute("x2", x(i)); cruz.setAttribute("opacity", 0.5);
+      bola.setAttribute("cx", x(i)); bola.setAttribute("cy", y(serieVals[i])); bola.setAttribute("opacity", 1);
+      var linhas = [rotMes(meses[i])];
+      [estadoLinha.serie].concat(SERIES.filter(function (s) { return s !== estadoLinha.serie; })).forEach(function (s) {
+        linhas.push(NOME[s] + ": " + pct(D.mensal[s].ao_ano[ini + i]) + " ao ano");
+      });
+      var r = svg.getBoundingClientRect(), escala = r.width / W;
+      mostrarDica(svg, linhas, px !== undefined ? px : r.left + x(i) * escala, py !== undefined ? py : r.top + y(serieVals[i]) * escala);
+      document.getElementById("linha-leitor").textContent = linhas.join(". ");
+    }
+    function apagar() { cruz.setAttribute("opacity", 0); bola.setAttribute("opacity", 0); esconderDica(); }
+    function indicePorX(cx) { var r = svg.getBoundingClientRect(); var px = (cx - r.left) * W / r.width; return Math.round((px - m.l) / ((W - m.l - m.r) / (meses.length - 1))); }
+    svg.addEventListener("pointermove", function (e) { marcar(indicePorX(e.clientX), e.clientX, e.clientY); });
+    svg.addEventListener("pointerdown", function (e) { marcar(indicePorX(e.clientX), e.clientX, e.clientY); });
+    svg.addEventListener("pointerleave", apagar);
+    svg.addEventListener("blur", apagar);
+    svg.addEventListener("focus", function () { if (svg.matches(":focus-visible")) marcar(estadoLinha.idx === null ? meses.length - 1 : estadoLinha.idx); });
+    svg.addEventListener("keydown", function (e) {
+      var i = estadoLinha.idx === null ? meses.length - 1 : estadoLinha.idx;
+      var mapa = { ArrowLeft: -1, ArrowRight: 1, PageUp: -12, PageDown: 12 };
+      if (e.key in mapa) { e.preventDefault(); marcar(i + mapa[e.key]); }
+      else if (e.key === "Home") { e.preventDefault(); marcar(0); }
+      else if (e.key === "End") { e.preventDefault(); marcar(meses.length - 1); }
+    });
+    alvoLinha.appendChild(svg);
+    var ultimo = serieVals[ult];
+    document.getElementById("linha-titulo").textContent = NOME[estadoLinha.serie] + ", taxa média ao ano, de " + rotMes(meses[0]) + " a " + rotMes(meses[ult]) + " · último mês: " + pct(ultimo);
+  }
+  alternar(document.getElementById("serie-linha"), function (v) { estadoLinha.serie = v; desenharLinha(); });
+  alternar(document.getElementById("periodo-linha"), function (v) { estadoLinha.inicio = v; estadoLinha.idx = null; desenharLinha(); });
+
+  // ---------- 4. pontos por instituição ----------
+  var estadoPontos = { ordem: "mediana", max: 1400 };
+  var alvoPontos = document.getElementById("graf-pontos");
+  function desenharPontos() {
+    var W = Math.max(alvoPontos.clientWidth - 16, 260), H = 30, ml = 4, mr = 10, max = estadoPontos.max;
+    function x(v) { return ml + Math.min(v, max) / max * (W - ml - mr); }
+    var lista = D.bancos.slice().sort(function (a, b) { return b[estadoPontos.ordem] - a[estadoPontos.ordem]; });
+    alvoPontos.textContent = "";
+    lista.forEach(function (b) {
+      var pts = D.pontos[b.id], acima = pts.filter(function (p) { return p[0] > max; }).length;
+      var linha = el("div", "linha-pontos"); linha.tabIndex = 0;
+      var nome = el("span", "lp-nome"); nome.appendChild(el("span", null, b.nome));
+      nome.appendChild(el("em", null, b.n + " instituições" + (acima ? " · " + acima + " acima de " + num(max) + "%" : "")));
+      linha.appendChild(nome);
+      var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "aria-hidden": "true" });
+      svg.appendChild(sv("rect", { x: x(b.p25), y: 6, width: Math.max(x(b.p75) - x(b.p25), 2), height: H - 12, rx: 3, fill: "#C9D0F5" }));
+      svg.appendChild(sv("line", { x1: x(b.p10), x2: x(b.p90), y1: H / 2, y2: H / 2, stroke: "#7D8696", "stroke-width": 1 }));
+      var grupo = sv("g", {});
+      pts.forEach(function (p, i) {
+        var jit = ((i * 0.618034) % 1 - 0.5) * (H - 14);
+        grupo.appendChild(sv("circle", { cx: x(p[0]), cy: H / 2 + jit, r: 3.2, fill: "#2B45D8", "fill-opacity": 0.55 }));
+      });
+      svg.appendChild(grupo);
+      svg.appendChild(sv("rect", { x: x(b.mediana) - 2, y: 3, width: 4, height: H - 6, fill: "#F2C230", stroke: "#18202D", "stroke-width": 1 }));
+      linha.appendChild(svg);
+      var resumo = [b.nome, b.n + " instituições na janela", "10% mais baratas: até " + pct(b.p10) + " ao ano", "Mediana: " + pct(b.mediana) + " · 10% mais caras: " + pct(b.p90) + " ou mais", "P90 é " + num(b.razao, 1) + " vezes o P10"];
+      linha.appendChild(el("span", "so-leitor", ". " + resumo.slice(1).join(". ")));
+      // mouse: a dica mostra a instituição mais perto do ponteiro; toque e teclado: o resumo da modalidade
+      linha.addEventListener("pointermove", function (e) {
+        if (e.pointerType !== "mouse") return;
+        var r = svg.getBoundingClientRect(), v = ((e.clientX - r.left) * W / r.width - ml) / (W - ml - mr) * max, perto = null, dist = Infinity;
+        pts.forEach(function (p, i) { var d = Math.abs(Math.min(p[0], max) - v); if (d < dist) { dist = d; perto = i; } });
+        var escalaPx = (W - ml - mr) / max * r.width / W;
+        if (e.clientY >= r.top && e.clientY <= r.bottom && dist * escalaPx < 8) {
+          var p = pts[perto];
+          mostrarDica(linha, ["Uma instituição: " + pct(p[0]) + " ao ano", pct(p[1], 2) + " ao mês", "Posição " + (perto + 1) + " de " + b.n + " (1 = a mais barata)"], e.clientX, e.clientY);
+        } else mostrarDica(linha, resumo, e.clientX, e.clientY);
+      });
+      linha.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") mostrarDica(linha, resumo, e.clientX, e.clientY); });
+      linha.addEventListener("pointerleave", esconderDica);
+      linha.addEventListener("focus", function () { if (linha.matches(":focus-visible")) mostrarDica(linha, resumo); });
+      linha.addEventListener("blur", esconderDica);
+      alvoPontos.appendChild(linha);
+    });
+    var eixo = sv("svg", { viewBox: "0 0 " + W + " 20", width: W, height: 20, "aria-hidden": "true" });
+    var passo = max > 500 ? (W < 500 ? 400 : 200) : 50;
+    for (var v = 0; v <= max; v += passo) {
+      var t = sv("text", { x: x(v), y: 14, "text-anchor": v === 0 ? "start" : (v === max ? "end" : "middle"), "class": "eixo-texto" }); t.textContent = num(v) + "%"; eixo.appendChild(t);
+    }
+    var caixa = el("div"); caixa.style.padding = "0 0.5rem"; caixa.appendChild(eixo); alvoPontos.appendChild(caixa);
+    document.getElementById("pontos-titulo").textContent = "Taxa ao ano de cada instituição, por modalidade, de 0% a " + num(max) + "%" + (estadoPontos.ordem === "razao" ? " · ordem: maior distância entre as pontas" : " · ordem: maior mediana");
+  }
+  alternar(document.getElementById("ordem-pontos"), function (v) { estadoPontos.ordem = v; desenharPontos(); });
+  alternar(document.getElementById("zoom-pontos"), function (v) { estadoPontos.max = +v; desenharPontos(); });
+
+  // redesenha os gráficos em SVG quando a largura muda (girar o celular, redimensionar)
+  desenharRank("aa"); simular(); desenharLinha(); desenharPontos();
+  var larguras = { "graf-linha": Math.round(alvoLinha.getBoundingClientRect().width), "graf-pontos": Math.round(alvoPontos.getBoundingClientRect().width) };
+  if (window.ResizeObserver) {
+    var obs = new ResizeObserver(function (entradas) {
+      entradas.forEach(function (en) {
+        var w = Math.round(en.contentRect.width);
+        if (larguras[en.target.id] === w) return; larguras[en.target.id] = w;
+        if (en.target === alvoLinha) desenharLinha(); else desenharPontos();
+      });
+    });
+    obs.observe(alvoLinha); obs.observe(alvoPontos);
+  }
+})();
+</script>
+</body>
+</html>
