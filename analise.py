@@ -442,6 +442,9 @@ def calcular_numeros(r):
         "cheque_max_am_desde_teto": br(teto_ch["maior_taxa_ao_mes_depois"], 2),
         "rot_pico_aa": br(pico["taxa_ao_ano"]),
         "rot_pico_mes": rotulo_mes(pico["mes"]),
+        # faixa do rotativo nos 12 meses até o mês de referência
+        "rot_12m_min_aa": br(rot_hist["taxa_ao_ano"].tail(12).min()),
+        "rot_12m_max_aa": br(rot_hist["taxa_ao_ano"].tail(12).max()),
         "ban_janela": f"{data_br(jan_if[0])} a {data_br(jan_if[1])}",
         "ban_rot_n": int(b_rot["instituicoes"]),
         "ban_rot_p10": br(b_rot["p10"]),
@@ -517,8 +520,27 @@ def teste_permutacao(hist, id_, antes, depois, sorteios=10000):
         if abs(juntos[len(a):].mean() - juntos[:len(a)].mean()) >= abs(real) - 1e-12:
             extremos += 1
     p = (extremos + 1) / (sorteios + 1)
+    ic = ic_bootstrap_blocos(a, b, sorteios)
     return {"n_antes": len(a), "n_depois": len(b), "media_antes": a.mean(),
-            "media_depois": b.mean(), "diferenca_pp": real, "p": p}
+            "media_depois": b.mean(), "diferenca_pp": real, "p": p,
+            "ic_baixo": ic[0], "ic_alto": ic[1]}
+
+
+def ic_bootstrap_blocos(a, b, sorteios, bloco=3):
+    """Intervalo de 95% da diferença de médias (b - a) por bootstrap em blocos.
+
+    Sorteia, com reposição, pedaços de 3 meses seguidos dentro de cada período, para
+    manter parte da semelhança entre meses vizinhos que um sorteio mês a mês apagaria.
+    """
+    import numpy as np
+    rng = np.random.default_rng(7)
+
+    def media_sorteada(x):
+        inicios = rng.integers(0, len(x) - bloco + 1, size=-(-len(x) // bloco))
+        return np.concatenate([x[i:i + bloco] for i in inicios])[:len(x)].mean()
+
+    difs = [media_sorteada(b) - media_sorteada(a) for _ in range(sorteios)]
+    return np.percentile(difs, [2.5, 97.5])
 
 
 def numeros_estatistica(hist):
@@ -533,6 +555,10 @@ def numeros_estatistica(hist):
         "est_rot_media_depois_am": br(rot["media_depois"], 2),
         "est_rot_dif_pp": sinal(rot["diferenca_pp"], 2),
         "est_rot_p": pv(rot["p"]),
+        "est_rot_ic_baixo": sinal(rot["ic_baixo"], 2),
+        "est_rot_ic_alto": sinal(rot["ic_alto"], 2),
+        "est_cheque_ic_baixo": sinal(che["ic_baixo"], 2),
+        "est_cheque_ic_alto": sinal(che["ic_alto"], 2),
         "est_cheque_media_antes_am": br(che["media_antes"], 2),
         "est_cheque_media_depois_am": br(che["media_depois"], 2),
         "est_cheque_dif_pp": sinal(che["diferenca_pp"], 2),
@@ -599,7 +625,7 @@ def gerar_painel(t, r):
 
 def imagem_linkedin(rank, t):
     """Imagem 1080x1350 para o post: o número principal e o gráfico que prova."""
-    papel, tinta, grafite, marca, cobalto = "#ECEEE9", "#18202D", "#475163", "#F2C230", "#2B45D8"
+    papel, tinta, grafite, marca, cobalto = "#F6F1E7", "#2B211C", "#5E5249", "#E8603C", "#0F5E66"
     fig = plt.figure(figsize=(7.2, 9), dpi=150, facecolor=papel)
     fig.text(0.07, 0.935, f"JUROS PARA PESSOA FÍSICA · BANCO CENTRAL · {t['mes_referencia'].upper()}",
              fontsize=11, color=grafite, fontweight="bold")
@@ -650,11 +676,13 @@ def main():
         f"Teste estatístico (permutação em Python, {t['est_sorteios']} sorteios): a taxa média "
         f"do rotativo foi {t['est_rot_media_antes_am']}% ao mês em 2023 e "
         f"{t['est_rot_media_depois_am']}% de {t['est_rot_janela_depois']} "
-        f"({t['est_rot_dif_pp']} ponto percentual). Se os meses fossem embaralhados ao acaso "
+        f"({t['est_rot_dif_pp']} ponto percentual; intervalo de 95% por bootstrap em blocos de "
+        f"3 meses: {t['est_rot_ic_baixo']} a {t['est_rot_ic_alto']}). Se os meses fossem embaralhados ao acaso "
         f"entre os dois períodos, uma diferença desse tamanho ou maior apareceria com chance "
         f"{t['est_rot_p']}, então os dados não mostram queda da taxa depois do teto. No cheque "
         f"especial, de {t['est_cheque_media_antes_am']}% ao mês em 2019 para "
-        f"{t['est_cheque_media_depois_am']}% em 2021, a chance foi {t['est_cheque_p']}. Meses "
+        f"{t['est_cheque_media_depois_am']}% em 2021 (intervalo de {t['est_cheque_ic_baixo']} a "
+        f"{t['est_cheque_ic_alto']} ponto percentual), a chance foi {t['est_cheque_p']}. Meses "
         f"vizinhos se parecem, por isso o valor é aproximado.")
     # os 3 números do cartão deste projeto no portfólio, cada um entendido sozinho
     destaques = [

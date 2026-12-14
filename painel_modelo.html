@@ -5,31 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quanto custa dever no cartão e no cheque especial | Luan Carvalho</title>
 <meta name="description" content="Painel com as taxas médias de juros para pessoa física do Banco Central, {{periodo_series}}: ranking por modalidade, simulador de dívida, efeito dos tetos da lei e diferença entre instituições.">
-<meta name="theme-color" content="#ECEEE9">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#F6F1E7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%232B211C'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23E8603C'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%232B211C'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap">
 <style>
-/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
-   cobalto para ação e marca-texto amarelo só no dado que importa.
-   Detalhe próprio deste painel: a régua do topo e a barra-fantasma do simulador,
+/* Identidade deste painel: papel de extrato (creme quente), tinta marrom-escura,
+   verde-petróleo para ação e contexto destacado, laranja-fatura só no rotativo do cartão.
+   Números em IBM Plex Mono, como num extrato; texto em IBM Plex Sans.
+   Detalhes próprios: a régua do topo com borda picotada e a barra-fantasma do simulador,
    que mostra quanto a dívida do cartão seria sem o teto da lei. */
 :root {
-  --papel: #ECEEE9;
-  --papel-2: #E1E5DE;
-  --folha: #F7F8F5;
-  --tinta: #18202D;
-  --grafite: #475163;
-  --linha: rgba(24, 32, 45, 0.16);
-  --linha-forte: rgba(24, 32, 45, 0.32);
-  --cobalto: #2B45D8;
-  --cobalto-escuro: #1F34AE;
-  --cobalto-claro: #C9D0F5;
-  --marca-texto: #F2C230;
-  --contexto: #7D8696;
+  --papel: #F6F1E7;
+  --papel-2: #ECE3D2;
+  --folha: #FFFCF6;
+  --tinta: #2B211C;
+  --grafite: #5E5249;
+  --linha: rgba(43, 33, 28, 0.16);
+  --linha-forte: rgba(43, 33, 28, 0.32);
+  --cobalto: #0F5E66;
+  --cobalto-escuro: #0A454B;
+  --cobalto-claro: #BFDCD9;
+  --marca-texto: #E8603C;
+  --grifo: #F5C2AC;
+  --contexto: #8A8178;
 
-  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte-num: "IBM Plex Mono", ui-monospace, Consolas, monospace;
   --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
   --pequeno: 0.875rem;
   --mini: 0.8125rem;
@@ -52,8 +55,9 @@ body {
   font-family: var(--fonte); font-size: var(--texto); line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
-/* números tabulares só onde os valores se alinham em coluna (nesta fonte a vírgula e o ponto ficam largos) */
-td.num { font-variant-numeric: tabular-nums; }
+/* números em fonte mono, como num extrato */
+td.num, .regua-rotulo b, .ind-valor, .c-valor, .barra-valor, output.meses { font-family: var(--fonte-num); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.ind-valor small { font-family: var(--fonte); }
 ::selection { background: var(--marca-texto); color: var(--tinta); }
 a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
@@ -87,17 +91,16 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 
 /* Topo */
 .topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
-.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
-.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 18ch; margin-bottom: 1.1rem; }
+.topo h1 { font-size: var(--display); letter-spacing: -0.03em; line-height: 0.98; max-width: 18ch; margin-bottom: 1.1rem; }
 .lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 54ch; }
 .grifo {
-  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  background: linear-gradient(transparent 58%, var(--grifo) 58%, var(--grifo) 92%, transparent 92%);
   padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .aviso { font-size: var(--mini); color: var(--grafite); max-width: 70ch; margin: 0; }
 
 /* Assinatura: a régua das taxas */
-.regua { margin: 2.25rem 0 0; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
+.regua { margin: 2.25rem 0 0; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-top: 2px dashed var(--linha-forte); border-bottom: 2px dashed var(--linha-forte); border-radius: 0; }
 .regua h2 { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; margin-bottom: 1.25rem; }
 .regua ol { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .regua li { display: grid; gap: 0.35rem; }
@@ -173,7 +176,7 @@ output.meses { min-width: 5.5rem; font-size: 1.125rem; font-weight: 700; text-al
 .cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.5rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
 .cartoes li { padding: 0.85rem 0.95rem; background: var(--papel); border-radius: 4px; }
 .cartoes li.destaque { background: var(--tinta); color: var(--papel); }
-.cartoes li.destaque .c-rotulo, .cartoes li.destaque .c-extra { color: #C8CED8; }
+.cartoes li.destaque .c-rotulo, .cartoes li.destaque .c-extra { color: #D9CFC2; }
 .c-rotulo { display: block; font-size: var(--mini); color: var(--grafite); line-height: 1.3; }
 .c-valor { display: block; font-size: 1.625rem; font-weight: 750; letter-spacing: -0.03em; line-height: 1.2; margin: 0.25rem 0 0.15rem; }
 .c-extra { display: block; font-size: 0.75rem; color: var(--grafite); line-height: 1.4; }
@@ -193,7 +196,7 @@ output.meses { min-width: 5.5rem; font-size: 1.125rem; font-weight: 700; text-al
 .barra-cheia { background: var(--cobalto); }
 .barra-cheia.contexto { background: var(--contexto); }
 .barra-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
-.barra-fantasma { background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(24, 32, 45, 0.28) 5px 7px); box-shadow: inset 0 0 0 1px var(--linha-forte); }
+.barra-fantasma { background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(43, 33, 28, 0.28) 5px 7px); box-shadow: inset 0 0 0 1px var(--linha-forte); }
 .barra-ref { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 0; border-left: 2px dashed var(--tinta); }
 .barra-valor { font-size: var(--pequeno); font-weight: 700; text-align: right; white-space: nowrap; }
 @media (min-width: 40rem) {
@@ -206,7 +209,7 @@ output.meses { min-width: 5.5rem; font-size: 1.125rem; font-weight: 700; text-al
 .legenda i.tracejado { width: 0; height: 1rem; border-left: 2px dashed var(--tinta); border-radius: 0; }
 .legenda i.linha-c { height: 3px; background: var(--cobalto); }
 .legenda i.linha-g { height: 2px; background: var(--contexto); }
-.legenda i.fantasma { background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(24, 32, 45, 0.4) 3px 5px); box-shadow: inset 0 0 0 1px var(--linha-forte); }
+.legenda i.fantasma { background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(43, 33, 28, 0.4) 3px 5px); box-shadow: inset 0 0 0 1px var(--linha-forte); }
 .legenda i.ponto { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--cobalto); opacity: 0.6; }
 .legenda i.faixa { background: var(--cobalto-claro); }
 .legenda i.mediana { width: 4px; height: 0.9rem; background: var(--marca-texto); box-shadow: 0 0 0 1px var(--tinta); }
@@ -232,7 +235,7 @@ output.meses { min-width: 5.5rem; font-size: 1.125rem; font-weight: 700; text-al
 .dica {
   position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
   padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
-  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(43, 33, 28, 0.22);
   opacity: 0; transition: opacity 120ms;
 }
 .dica.visivel { opacity: 1; }
@@ -273,7 +276,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 .feito dt { font-weight: 700; }
 .feito dd { margin: 0; color: var(--grafite); min-width: 0; }
 @media (min-width: 40rem) { .feito > div { grid-template-columns: 9rem minmax(0, 1fr); } }
-pre { margin: 0.75rem 0 0; padding: 1rem; overflow-x: auto; background: var(--tinta); color: #E6E9EF; border-radius: 4px; font-size: 0.78rem; line-height: 1.5; }
+pre { margin: 0.75rem 0 0; padding: 1rem; overflow-x: auto; background: var(--tinta); color: #EFE7DC; border-radius: 4px; font-size: 0.78rem; line-height: 1.5; }
 pre:focus-visible { outline-offset: 2px; }
 code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
 .acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
@@ -306,7 +309,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
 
 <header class="cabecalho">
   <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
-    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#E8603C"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
     <span>Luan Carvalho <small>· portfólio</small></span>
   </a>
   <nav aria-label="Seções do painel">
@@ -323,10 +326,9 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
 
 <main id="conteudo" class="miolo">
   <section class="topo" aria-labelledby="titulo">
-    <p class="sobrelinha">Juros de pessoa física · taxas médias do Banco Central, {{periodo_series}}</p>
     <h1 id="titulo">Rotativo e cheque especial: o preço de ficar devendo, e o que os tetos mudaram</h1>
-    <p class="lide">Em {{mes_referencia}}, o rotativo do cartão cobrou em média <span class="grifo">{{mais_cara_aa}}% ao ano</span>, {{rotativo_vezes_inss}} vezes a taxa do consignado do INSS. Juntei as taxas médias de {{periodo_series}} para ver quanto isso pesa numa dívida e o que mudou com os tetos da lei.</p>
-    <p class="aviso">Análise de dados históricos do Banco Central. Não é recomendação de investimento, de banco ou de produto financeiro.</p>
+    <p class="lide">Em {{mes_referencia}}, o rotativo do cartão cobrou em média <span class="grifo">{{mais_cara_aa}}% ao ano</span> (entre {{rot_12m_min_aa}}% e {{rot_12m_max_aa}}% nos 12 meses até ali), {{rotativo_vezes_inss}} vezes a taxa do consignado do INSS. Juntei as taxas médias de {{periodo_series}} para ver quanto isso pesa numa dívida e o que mudou com os tetos da lei.</p>
+    <p class="aviso">Taxas médias de pessoa física publicadas pelo Banco Central, {{periodo_series}}. São dados históricos: nada aqui é recomendação de investimento, de banco ou de produto financeiro.</p>
 
     <div class="regua" role="group" aria-labelledby="regua-titulo">
       <h2 id="regua-titulo">Taxa média ao ano em {{mes_referencia}}, na mesma escala</h2>
@@ -445,7 +447,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
       <img class="reserva-img" src="graficos/cartao_cheque_mensal.png" alt="Taxa média ao ano do rotativo, do parcelado e do cheque especial mês a mês desde 2016, com o início de cada teto marcado" loading="lazy">
       <ul class="tetos" aria-label="Antes e depois de cada teto">
         <li><b>Cheque especial, teto na taxa</b><span class="c-valor">{{cheque_var_teto_pct}}%</span><span class="c-extra">{{cheque_2019_aa}}% ao ano em 2019, {{cheque_2021_aa}}% em 2021. A taxa média mensal não passou de {{cheque_max_am_desde_teto}}% desde jun/2020.</span></li>
-        <li><b>Rotativo, teto no total cobrado</b><span class="c-valor">{{rot_var_2024_pct}}%</span><span class="c-extra">{{rot_2023_aa}}% ao ano em 2023, {{rot_2024_aa}}% em 2024. Nos últimos 12 meses, {{rot_var_recente_pct}}% contra 2023. Num teste de permutação com os meses de 2023 contra os de {{est_rot_janela_depois}}, uma diferença desse tamanho aparece por acaso com chance {{est_rot_p}}.</span></li>
+        <li><b>Rotativo, teto no total cobrado</b><span class="c-valor">{{rot_var_2024_pct}}%</span><span class="c-extra">{{rot_2023_aa}}% ao ano em 2023, {{rot_2024_aa}}% em 2024. Nos últimos 12 meses, {{rot_var_recente_pct}}% contra 2023. Num teste de permutação com os meses de 2023 contra os de {{est_rot_janela_depois}}, uma diferença desse tamanho aparece por acaso com chance {{est_rot_p}}. Diferença na média mensal: {{est_rot_dif_pp}} ponto percentual, com intervalo de 95% de {{est_rot_ic_baixo}} a {{est_rot_ic_alto}}.</span></li>
       </ul>
       <details class="ver-tabela so-com-js">
         <summary>Ver a média de cada ano em tabela</summary>
@@ -783,7 +785,7 @@ GROUP BY id;</code></pre></dd></div>
     var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, tabindex: "0", role: "img",
       "aria-label": "Gráfico de linha da taxa média ao ano, mês a mês. Use as setas para percorrer os meses." });
     for (var v = 0; v <= yMax; v += passo) {
-      svg.appendChild(sv("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v === 0 ? "rgba(24,32,45,.32)" : "rgba(24,32,45,.1)" }));
+      svg.appendChild(sv("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v === 0 ? "rgba(43,33,28,.32)" : "rgba(43,33,28,.1)" }));
       var t = sv("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end", "class": "eixo-texto" }); t.textContent = num(v) + "%"; svg.appendChild(t);
     }
     var pulo = meses.length > 100 ? (estreito ? 3 : 2) : 1;
@@ -794,7 +796,7 @@ GROUP BY id;</code></pre></dd></div>
     });
     MARCOS.forEach(function (mc, k) {
       var i = meses.indexOf(mc[0]); if (i < 0) return;
-      svg.appendChild(sv("line", { x1: x(i), x2: x(i), y1: k === 0 ? m.t - 38 : m.t - 22, y2: H - m.b, stroke: "#18202D", "stroke-width": 1.5, "stroke-dasharray": "4 4" }));
+      svg.appendChild(sv("line", { x1: x(i), x2: x(i), y1: k === 0 ? m.t - 38 : m.t - 22, y2: H - m.b, stroke: "#2B211C", "stroke-width": 1.5, "stroke-dasharray": "4 4" }));
       // um rótulo por linha de texto, para os dois não se encostarem no celular
       var tt = sv("text", { x: x(i) + (k === 1 ? -4 : 4), y: k === 0 ? m.t - 26 : m.t - 10, "text-anchor": k === 1 ? "end" : "start", "class": "marco-texto" });
       tt.textContent = mc[1]; svg.appendChild(tt);
@@ -802,11 +804,11 @@ GROUP BY id;</code></pre></dd></div>
     function caminho(serie) {
       return D.mensal[serie].ao_ano.slice(ini).map(function (v, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); }).join(" ");
     }
-    SERIES.forEach(function (s) { if (s !== estadoLinha.serie) svg.appendChild(sv("path", { d: caminho(s), fill: "none", stroke: "#7D8696", "stroke-width": 1.5, opacity: 0.7, "stroke-linejoin": "round" })); });
-    var principal = sv("path", { d: caminho(estadoLinha.serie), fill: "none", stroke: "#2B45D8", "stroke-width": 2.5, "stroke-linejoin": "round" });
+    SERIES.forEach(function (s) { if (s !== estadoLinha.serie) svg.appendChild(sv("path", { d: caminho(s), fill: "none", stroke: "#8A8178", "stroke-width": 1.5, opacity: 0.7, "stroke-linejoin": "round" })); });
+    var principal = sv("path", { d: caminho(estadoLinha.serie), fill: "none", stroke: "#0F5E66", "stroke-width": 2.5, "stroke-linejoin": "round" });
     svg.appendChild(principal);
     var serieVals = D.mensal[estadoLinha.serie].ao_ano.slice(ini), ult = serieVals.length - 1;
-    svg.appendChild(sv("circle", { cx: x(ult), cy: y(serieVals[ult]), r: 4.5, fill: "#2B45D8", stroke: "#F7F8F5", "stroke-width": 2 }));
+    svg.appendChild(sv("circle", { cx: x(ult), cy: y(serieVals[ult]), r: 4.5, fill: "#0F5E66", stroke: "#FFFCF6", "stroke-width": 2 }));
     var rf = sv("text", { x: x(ult) - 6, y: y(serieVals[ult]) - 10, "text-anchor": "end", "class": "rotulo-fim" });
     rf.textContent = pct(serieVals[ult]); svg.appendChild(rf);
     if (!calmo && desenharLinha.anterior !== estadoLinha.serie + estadoLinha.inicio) {
@@ -814,8 +816,8 @@ GROUP BY id;</code></pre></dd></div>
       if (comp) { principal.style.strokeDasharray = comp; principal.style.strokeDashoffset = comp; principal.getBoundingClientRect(); principal.style.transition = "stroke-dashoffset 700ms cubic-bezier(0.16,1,0.3,1)"; principal.style.strokeDashoffset = 0; }
     }
     desenharLinha.anterior = estadoLinha.serie + estadoLinha.inicio;
-    var cruz = sv("line", { y1: m.t, y2: H - m.b, stroke: "#18202D", "stroke-width": 1, opacity: 0 });
-    var bola = sv("circle", { r: 5, fill: "#F2C230", stroke: "#18202D", "stroke-width": 1.5, opacity: 0 });
+    var cruz = sv("line", { y1: m.t, y2: H - m.b, stroke: "#2B211C", "stroke-width": 1, opacity: 0 });
+    var bola = sv("circle", { r: 5, fill: "#E8603C", stroke: "#2B211C", "stroke-width": 1.5, opacity: 0 });
     svg.appendChild(cruz); svg.appendChild(bola);
     function marcar(i, px, py) {
       i = Math.max(0, Math.min(meses.length - 1, i)); estadoLinha.idx = i;
@@ -865,15 +867,15 @@ GROUP BY id;</code></pre></dd></div>
       nome.appendChild(el("em", null, b.n + " instituições" + (acima ? " · " + acima + " acima de " + num(max) + "%" : "")));
       linha.appendChild(nome);
       var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "aria-hidden": "true" });
-      svg.appendChild(sv("rect", { x: x(b.p25), y: 6, width: Math.max(x(b.p75) - x(b.p25), 2), height: H - 12, rx: 3, fill: "#C9D0F5" }));
-      svg.appendChild(sv("line", { x1: x(b.p10), x2: x(b.p90), y1: H / 2, y2: H / 2, stroke: "#7D8696", "stroke-width": 1 }));
+      svg.appendChild(sv("rect", { x: x(b.p25), y: 6, width: Math.max(x(b.p75) - x(b.p25), 2), height: H - 12, rx: 3, fill: "#BFDCD9" }));
+      svg.appendChild(sv("line", { x1: x(b.p10), x2: x(b.p90), y1: H / 2, y2: H / 2, stroke: "#8A8178", "stroke-width": 1 }));
       var grupo = sv("g", {});
       pts.forEach(function (p, i) {
         var jit = ((i * 0.618034) % 1 - 0.5) * (H - 14);
-        grupo.appendChild(sv("circle", { cx: x(p[0]), cy: H / 2 + jit, r: 3.2, fill: "#2B45D8", "fill-opacity": 0.55 }));
+        grupo.appendChild(sv("circle", { cx: x(p[0]), cy: H / 2 + jit, r: 3.2, fill: "#0F5E66", "fill-opacity": 0.55 }));
       });
       svg.appendChild(grupo);
-      svg.appendChild(sv("rect", { x: x(b.mediana) - 2, y: 3, width: 4, height: H - 6, fill: "#F2C230", stroke: "#18202D", "stroke-width": 1 }));
+      svg.appendChild(sv("rect", { x: x(b.mediana) - 2, y: 3, width: 4, height: H - 6, fill: "#E8603C", stroke: "#2B211C", "stroke-width": 1 }));
       linha.appendChild(svg);
       var resumo = [b.nome, b.n + " instituições na janela", "10% mais baratas: até " + pct(b.p10) + " ao ano", "Mediana: " + pct(b.mediana) + " · 10% mais caras: " + pct(b.p90) + " ou mais", "P90 é " + num(b.razao, 1) + " vezes o P10"];
       linha.appendChild(el("span", "so-leitor", ". " + resumo.slice(1).join(". ")));
