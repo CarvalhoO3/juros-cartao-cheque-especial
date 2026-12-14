@@ -10,7 +10,6 @@ O que faz:
 4. Gera os gráficos em graficos/, resultados/numeros.json, resultados/conclusoes.md,
    resultados/painel_dados.json, o painel.html (a partir de painel_modelo.html, com os
    dados agregados embutidos como JSON) e a imagem do post linkedin-imagem.png.
-5. Atualiza o bloco de conclusões do README.md.
 
 Como rodar:  python -I analise.py
 """
@@ -542,7 +541,7 @@ def numeros_estatistica(hist):
     }
 
 
-# ---------- 5. painel, imagem do post e README ----------
+# ---------- 5. painel e imagem do post ----------
 
 def gerar_painel(t, r):
     """Preenche painel_modelo.html com os números do texto e um JSON pequeno, já agregado."""
@@ -633,20 +632,6 @@ def imagem_linkedin(rank, t):
     plt.close(fig)
 
 
-def atualizar_readme(conclusoes):
-    readme = PASTA / "README.md"
-    if not readme.exists():
-        return
-    texto = readme.read_text(encoding="utf-8")
-    ini, fim = "<!-- CONCLUSOES:INICIO -->", "<!-- CONCLUSOES:FIM -->"
-    if ini not in texto:
-        return
-    bloco = "\n".join(f"{i}. {c}" for i, c in enumerate(conclusoes, start=1))
-    antes, resto = texto.split(ini, 1)
-    depois = resto.split(fim, 1)[1]
-    readme.write_text(f"{antes}{ini}\n{bloco}\n{fim}{depois}", encoding="utf-8")
-
-
 def main():
     GRAFICOS.mkdir(exist_ok=True)
     baixar_tudo()
@@ -689,7 +674,6 @@ def main():
         encoding="utf-8")
     gerar_painel(t, r)
     imagem_linkedin(r["01_ranking_modalidades"], t)
-    atualizar_readme(conclusoes)
 
     print("\nConclusões")
     for i, c in enumerate(conclusoes, start=1):
